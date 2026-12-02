@@ -1,0 +1,1420 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>MURMlabbet · Samordna gatans förnyelse</title>
+<style>
+:root {
+  --bg:#f4f6f2;
+  --paper:#fff;
+  --line:#dce4dc;
+  --ink:#152b23;
+  --muted:#52665e;
+  --accent:#17694f;
+  --dark:#124735;
+  --tint:#eaf3ed;
+  --map:#e9eee2;
+  --base:#77857e;
+  color:var(--ink);
+  font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size:14px;
+  font-synthesis:none;
+  scroll-behavior:smooth;
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--bg);line-height:1.45}
+h1,h2,h3,p {margin:0}
+button,input,select {font:inherit}
+button,select,a,input[type=range] {touch-action:manipulation}
+button {cursor:pointer;color:inherit}
+:focus-visible {outline:3px solid #367fa1;outline-offset:3px}
+a {color:var(--accent)}
+.sprite {position:absolute;width:0;height:0;pointer-events:none}
+.icon {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr-only {position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.top {background:#fff;border-bottom:1px solid var(--line)}
+.top-inner {max-width:1580px;padding:0 36px;margin:auto;height:66px;display:flex;align-items:center;justify-content:space-between}
+.brand {display:flex;align-items:center;gap:11px;color:var(--ink);font-weight:770;font-size:21px;letter-spacing:-.7px;text-decoration:none}
+.brand-icon {width:35px;height:35px;border-radius:10px;display:grid;place-items:center;background:var(--dark);color:#e1f4e3}
+.brand-icon .icon {width:19px;height:19px;stroke-width:1.55}.brand-icon circle {fill:var(--dark)}
+nav {display:flex;gap:27px;height:100%;align-items:center}
+nav a {display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--muted);height:100%;white-space:nowrap;font-size:13px;font-weight:650;border-bottom:2px solid transparent;padding-top:2px}
+nav a:hover, nav a.nav-on {color:var(--accent);border-bottom-color:var(--accent)}
+nav .icon {width:16px;height:16px}
+main {max-width:1580px;padding:0 36px 44px;margin:auto;scroll-margin-top:12px}
+.intro {display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:31px 0 25px}
+h1 {font-size:clamp(34px,4vw,55px);line-height:1.03;letter-spacing:-.062em;font-weight:755}
+.intro p {font-size:16px;color:var(--muted);margin-top:11px}
+.button {display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:9px;min-height:39px;padding:7px 12px;font-weight:680;white-space:nowrap}
+.button .icon {width:17px;height:17px}
+.primary {background:var(--dark);color:#fff}.primary:hover {background:#1b614a}
+.secondary {background:#fff;border-color:#cddacf;color:var(--dark)}.secondary:hover {background:var(--tint)}
+.tour {margin-bottom:1px;padding-inline:12px 14px}
+.app-status {margin:0 0 12px;padding:8px 11px;color:var(--dark);background:var(--tint);border-radius:8px}
+.app-status[hidden] {display:none}
+.dashboard {display:grid;grid-template-columns:246px minmax(0,1fr);align-items:start;gap:15px}
+.work {display:grid;align-content:start;min-width:0;gap:14px}
+.card {background:var(--paper);border:1px solid var(--line);border-radius:15px;box-shadow:0 2px 6px #173a2510;min-width:0}
+.card h2,.results h2 {font-size:18px;font-weight:740;letter-spacing:-.035em;line-height:1.18}
+.card h3 {font-size:14px;font-weight:730}
+.settings {padding:17px 15px 13px}
+.settings-title {display:flex;align-items:center;gap:9px;margin-bottom:16px}
+.icon-box {width:34px;height:34px;border-radius:9px;background:var(--tint);color:var(--accent);display:grid;place-items:center;flex:none}
+.icon-box .icon {width:18px;height:18px}
+.knob {background:#f2f7f2;border:1px solid #e6eee6;border-radius:11px;padding:12px 11px 9px;margin-bottom:9px}
+.knob label {font-weight:720;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:3px}
+.knob label span {color:var(--accent);font-family:Georgia,serif;font-size:16px;font-style:italic;line-height:1}
+.knob-value {font-size:29px;font-weight:760;color:#175942;line-height:1.08;letter-spacing:-.05em;margin:5px 0 4px;font-variant-numeric:tabular-nums}
+.knob-value span {font-size:15px;letter-spacing:0;font-weight:660}
+.knob input {width:100%;display:block}
+input[type=range] {appearance:none;height:6px;border-radius:10px;margin:9px 0 7px;background:linear-gradient(to right,#32836a 0%,#32836a var(--fill,0%),#dce7dc var(--fill,0%),#dce7dc 100%);cursor:pointer}
+input[type=range]::-webkit-slider-thumb {appearance:none;width:15px;height:15px;background:#fff;border:2px solid #21745b;border-radius:50%;box-shadow:0 1px 3px #344c4060}
+input[type=range]::-moz-range-thumb {width:12px;height:12px;background:#fff;border:2px solid #21745b;border-radius:50%;box-shadow:0 1px 3px #344c4060}
+.ends {display:flex;justify-content:space-between;font-size:10px;font-weight:650;color:var(--muted)}
+.knob p {font-size:11px;line-height:1.35;color:var(--muted);margin-top:6px}
+.assumptions {margin-top:3px}
+.setting-row {width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #edf1ec;padding:9px 0;display:grid;grid-template-columns:31px 1fr 15px;align-items:center;gap:7px;font-size:13px;font-weight:690}
+.setting-row:hover {color:var(--accent)}
+.setting-row .icon-box {width:29px;height:29px;background:#f1f5f0;border-radius:7px}
+.setting-row .icon-box .icon {width:16px;height:16px}
+.setting-row small {display:block;font-size:10px;font-weight:500;color:var(--muted);margin-top:1px}
+.setting-row .arrow {width:15px;height:15px;color:#51665a}
+.settings-footer {display:flex;align-items:center;justify-content:space-between;margin-top:11px}
+.text-button {background:none;border:0;padding:0;color:var(--accent);font-size:11px;font-weight:690;display:inline-flex;align-items:center;gap:5px;text-align:left}
+.text-button:hover {text-decoration:underline;text-underline-offset:2px}
+.text-button .icon {width:14px;height:14px}
+.settings-footer span {font-variant-numeric:tabular-nums;color:var(--muted)}
+.card-head {padding:15px 15px 12px;display:flex;align-items:center;gap:8px}
+.card-head p {font-size:11px;color:var(--muted);margin-top:5px}
+.map-card {display:flex;flex-direction:column;overflow:hidden}
+.map-head {justify-content:space-between;min-height:65px}
+.segmented {display:inline-flex;align-items:center;padding:3px;border-radius:8px;background:#f1f5f0;white-space:nowrap;gap:2px}
+.segmented button {border:1px solid transparent;padding:4px 8px;background:transparent;border-radius:6px;color:var(--muted);font-size:10px;font-weight:680}
+.segmented button[aria-pressed=true] {border-color:#dbe5dc;background:#fff;color:var(--accent);box-shadow:0 1px 3px #17352810}
+.map-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block:1px solid #e0e8df}
+.map-pane {min-width:0;background:#f6f8f3}
+.map-pane+.map-pane {border-left:1px solid #d5e0d6}
+.map-pane h3 {display:flex;align-items:center;gap:6px;padding:8px 10px;color:var(--ink);font-size:11px;min-height:34px}
+.map-pane h3 span {margin-left:auto;color:var(--muted);font-weight:550;white-space:nowrap}
+.map-scenario-line {width:13px;border-top:2px solid var(--accent);flex:none}
+.map-scenario-line.separate {border-top:2px dashed var(--base)}
+.map-area {position:relative;background:var(--map);aspect-ratio:780/520;overflow:hidden;border-top:1px solid #e0e8df}
+.map-svg {width:100%;height:100%;position:absolute;inset:0;display:block}
+.map-legend {display:flex;flex-wrap:wrap;gap:6px 12px;padding:10px 12px;min-height:40px;align-items:center;font-size:10px;color:var(--muted)}
+.map-key {display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
+.map-key i {display:block;width:13px;height:4px;border-radius:3px;background:var(--key)}
+.map-note {flex-basis:100%}
+.map-neutral {stroke:#99aa9e;stroke-width:2.6;fill:none;stroke-linecap:round;pointer-events:none}
+.map-event {fill:none;stroke-linecap:round;pointer-events:none}
+.map-hit {fill:none;stroke:transparent;stroke-width:15;stroke-linecap:round;cursor:pointer;outline:none}
+.map-hit:focus-visible,.map-hit:hover {stroke:#315b4950}
+.map-label {font-size:12px;font-weight:650;letter-spacing:.015em;fill:#475c50;paint-order:stroke;stroke:#edf0e3;stroke-width:3px;stroke-linejoin:round}
+.map-lake-label {font-family:Georgia,serif;font-size:15px;font-style:italic;letter-spacing:.025em;fill:#456f6d}
+.street-card {padding-bottom:12px;display:flex;flex-direction:column}
+.street-head {padding-bottom:9px}
+.street-head h2 {font-size:17px;line-height:1.18;letter-spacing:-.035em}
+.street-head > .icon-button {margin-left:auto;align-self:flex-start;flex:none}
+.street-head .icon-box {width:32px;height:32px;margin-right:2px}
+select {color:var(--ink);border:1px solid #d4dfd5;border-radius:8px;background:#fff;padding:6px 8px}
+.street-select {display:block;margin:0 13px 10px;width:calc(100% - 26px);font-size:11px;min-height:32px}
+#street-story,#street-compare {margin:0 13px}
+.story {border-radius:9px;padding:9px 10px;background:#edf5ee;border:1px solid #e4eee5;margin-bottom:9px;color:#274f40;min-height:45px}
+.story strong {display:block;color:#17543f;font-size:12px;line-height:1.2}
+.story p {color:#355e4f;font-size:11px;line-height:1.42;margin-top:3px}
+.street-table {width:100%;border-collapse:collapse;font-size:11px;line-height:1.25}
+.street-table th,.street-table td {text-align:right;padding:5px 0;border-bottom:1px solid #ecf0ea;white-space:nowrap}
+.street-table th:first-child,.street-table td:first-child {text-align:left}
+.street-table th {font-size:9px;font-weight:670;color:#596b61}
+.street-table td {font-weight:650;font-variant-numeric:tabular-nums}
+.street-table td:first-child {font-weight:550}
+.street-table .earlier {color:#12684f}
+.asset-dot {display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:var(--dot);vertical-align:1px}
+.event-note {color:var(--muted);font-size:10px;margin:7px 0 0}
+.street-now {margin-top:7px;font-size:10px;color:var(--muted)}
+.street-now > b {color:#315143}
+.street-now > div {display:flex;align-items:baseline;gap:4px 6px;flex-wrap:wrap;margin-top:4px}
+.street-now .scenario-name {font-weight:650}
+.event-pill {background:var(--tint);color:var(--dark);padding:2px 5px;border-radius:4px}
+.next-street {margin:auto 13px 0;padding-top:10px;font-size:10px}
+.playback {padding:9px 12px;display:flex;align-items:center;gap:12px;min-height:60px}
+.transport,.clock {display:flex;align-items:center;gap:5px;flex:none}
+.play {min-width:75px}
+.icon-button {border:1px solid #dce5dc;border-radius:8px;background:white;min-width:32px;min-height:32px;display:grid;place-items:center;color:#315143;padding:3px}
+.icon-button .icon {width:16px;height:16px}
+.icon-button:hover {background:var(--tint)}
+.timeline {flex:1;min-width:0;padding-inline:1px}
+.timeline-months {display:flex;justify-content:space-between;font-size:9px;line-height:1.1;color:#586c61;font-variant-numeric:tabular-nums;font-weight:650}
+.timeline input {width:100%;display:block;margin-top:8px;margin-bottom:2px}
+.clock {gap:8px;margin-left:4px}
+.clock output {font-size:22px;font-weight:760;color:var(--dark);font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+.clock select {font-size:11px;padding:5px 4px}
+.result-head {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:3px 1px 9px}
+.result-head p {font-size:11px;color:var(--muted);margin-top:4px}
+.result-key {display:flex;gap:11px;flex-wrap:wrap;color:var(--muted);font-size:10px}
+.result-key span {display:flex;align-items:center;gap:5px;white-space:nowrap}
+.result-key i {width:15px;height:0;border-top:2px solid var(--accent)}
+.result-key span+span i {border-top:2px dashed var(--base)}
+.result-key b {font-weight:650}
+.metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.metric {padding:11px 12px 3px}
+.metric-head {display:flex;align-items:center;gap:7px}
+.metric-head .icon-box {width:27px;height:27px;border-radius:7px}
+.metric-head .icon-box .icon {width:15px;height:15px}
+.metric-numbers {display:flex;gap:7px 12px;align-items:baseline;flex-wrap:wrap;margin:5px 0 0}
+.metric-numbers strong {font-size:22px;font-weight:755;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.metric-numbers .unit {font-size:11px;font-weight:700;color:var(--muted)}
+.baseline-value {flex-basis:100%;font-size:10px;color:var(--muted);margin-top:-4px}
+.chart {cursor:crosshair}
+.delta {font-size:10px;font-weight:700;color:#476157;padding:2px 5px;border-radius:4px;background:#eff3ef}
+.delta.lower {color:#146748;background:#e8f4eb}.delta.higher {color:#80501f;background:#f7eee2}
+.chart {display:block;width:100%;height:auto;overflow:visible}
+.chart text {font-family:inherit;fill:#536c5f;font-size:10px}
+.counts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;padding:10px 12px}
+.counts div+div {border-left:1px solid var(--line);padding-left:10px}
+.counts small {display:block;font-size:10px;color:var(--muted)}
+.counts b {font-size:15px;font-variant-numeric:tabular-nums}.counts span {font-size:10px;color:var(--muted)}
+.method {padding:16px 15px;color:var(--muted);scroll-margin-top:14px}
+.method h2 {color:var(--ink);margin-bottom:6px}
+.method summary {cursor:pointer;font-weight:680;font-size:12px;color:var(--ink);padding:7px 0}
+.method details+details {border-top:1px solid #e6ede7}
+.method p,.method li {font-size:12px;max-width:88ch;margin:0 0 7px}
+.method ul {padding-left:18px;margin:3px 0 0}
+dialog {width:min(650px,calc(100% - 24px));max-height:calc(100% - 32px);padding:0;border:1px solid #c9dbc9;border-radius:15px;color:var(--ink);box-shadow:0 16px 75px #112c2580}
+dialog.street-dialog {width:min(390px,calc(100% - 24px))}
+dialog::backdrop {background:#17393270}
+.dialog-frame {padding:17px}
+.dialog-head {display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.dialog-head h2 {font-size:22px;letter-spacing:-.04em}
+.dialog-head p,.dialog-help {color:var(--muted);font-size:12px;margin-top:2px}
+#editor-foot {display:flex;justify-content:flex-end;gap:7px;margin-top:13px}
+#editor-foot[hidden] {display:none}
+.form-error {color:#8f2f28;font-size:12px;font-weight:650;margin-top:7px}
+.form-error:empty {display:none}
+.editor-columns {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0}
+.editor-columns.cohort-fields {grid-template-columns:repeat(4,minmax(0,1fr))}
+.field {display:grid;gap:4px;font-size:12px;font-weight:650}
+.field input,.data-table input {color:var(--ink);background:#fbfdfb;border:1px solid #cedacf;border-radius:7px;min-width:0;width:100%;padding:5px 7px;min-height:33px}
+.field select {width:100%}
+.curve-plot {width:100%;height:auto;display:block;background:#f5f8f3;border:1px solid #e5ede3;border-radius:10px;margin-top:8px;touch-action:none}
+.curve-plot text {fill:#52675c;font:11px system-ui}
+.curve-handle {cursor:ew-resize}
+.profile-note {font-size:11px;color:var(--muted);margin-top:5px}
+.data-table {width:100%;border-collapse:collapse;font-size:11px;text-align:left}
+.data-table th,.data-table td {padding:5px 4px;border-bottom:1px solid #e8eee8;vertical-align:middle}
+.data-table small {display:block;color:var(--muted);font-size:10px}
+.data-table .numeric {width:23%}
+.data-table input[data-price] {font-variant-numeric:tabular-nums}
+.cohort-preview {display:flex;height:12px;border-radius:4px;overflow:hidden;background:#e9efe9;margin:11px 0 6px}
+.history-columns {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.history-columns h3 {margin:5px 0}
+.history-columns ol {list-style:none;padding:0;margin:0}
+.history-columns li {border-top:1px solid var(--line);padding:5px 0;font-size:12px}
+.jump {display:inline-block;font-variant-numeric:tabular-nums;min-width:34px;margin-right:3px}
+@media(min-width:1350px) {
+  .dashboard {grid-template-columns:265px minmax(0,1fr);gap:17px}
+  .settings {padding:18px 17px 14px}
+  .card-head {padding-inline:16px}
+  .street-select {margin-inline:15px;width:calc(100% - 30px)}
+  #street-story,#street-compare,.next-street {margin-inline:15px}
+  .map-legend {padding-inline:15px}
+}
+@media(max-width:1110px) {.dashboard {grid-template-columns:219px minmax(0,1fr)}.settings {padding-inline:11px}main,.top-inner {padding-inline:22px}.street-select,#street-story,#street-compare,.next-street {margin-inline:9px}.street-select {width:calc(100% - 18px)}.card-head {padding-inline:10px}.map-legend {gap:4px 8px}}
+@media(max-width:650px) {
+  main,.top-inner {padding-inline:12px}
+  .top-inner {height:55px}
+  .brand {font-size:18px;gap:6px}.brand-icon {width:28px;height:28px}.brand-icon .icon {width:15px;height:15px}
+  nav {gap:9px}nav a {font-size:10px;gap:3px}nav .icon {width:13px;height:13px}
+  .intro {padding:18px 0 13px;gap:7px;align-items:flex-start;flex-direction:column}
+  .intro p {font-size:13px;margin-top:5px}
+  .tour {font-size:11px;min-height:31px;padding:3px 8px}
+  .dashboard {display:flex;flex-direction:column;gap:10px}.settings,.work {width:100%}
+  .settings {display:grid;gap:5px 8px;padding:9px}
+  .settings-title,.assumptions,.settings-footer {grid-column:1/-1}
+  .settings-title {margin:0}.settings-title .icon-box {width:27px;height:27px}
+  .knob {margin:0;padding:6px}.assumptions {display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+  .setting-row {grid-template-columns:20px 1fr;gap:3px;font-size:10px;padding:4px 0;border:0}
+  .setting-row small,.setting-row .arrow {display:none}.setting-row .icon-box {width:19px;height:19px}.setting-row .icon-box .icon {width:13px;height:13px}
+  .settings-footer {margin:0}
+  .work {gap:9px}.map-head {min-height:52px;padding-block:8px}
+  .card-head p {font-size:10px}.map-legend {padding:6px 7px;min-height:29px}
+  .playback {gap:5px;padding:7px;min-height:50px}
+  .playback .icon-button {min-width:25px;min-height:29px}.transport {gap:2px}.play {min-width:48px;min-height:31px;font-size:10px;padding:4px}.play .icon {width:13px;height:13px}
+  .clock {gap:3px}.clock output {font-size:16px}.clock select {font-size:9px;padding:2px}
+  .timeline-months span:nth-child(even) {display:none}.timeline-months span:last-child {display:inline}
+  .metrics {gap:5px}.metric {padding:7px 5px 2px}.metric h3 {font-size:11px}.metric-head {gap:3px}.metric-head .icon-box {width:21px;height:21px}.metric-numbers strong {font-size:18px}.metric-numbers {gap:3px}
+}
+@media(max-width:540px) {
+  .map-pair {grid-template-columns:1fr}
+  .map-pane+.map-pane {border-left:0;border-top:1px solid #d5e0d6}
+  .map-pane h3 {min-height:29px;padding-block:5px}
+}
+@media(prefers-reduced-motion:reduce) {:root {scroll-behavior:auto}}
+
+</style>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-network" viewBox="0 0 24 24"><path d="M5 5h14M5 5v14m14-14v14M5 19h14M12 5v14m-7-7h14"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1M13 3v6m-6 0v6m8 0v6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></symbol>
+  <symbol id="i-curve" viewBox="0 0 24 24"><path d="M4 4v16h16M7 7h3c6 0 2 9 9 10"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 3v6m8-6v6M4 11h16m-12 5h2m4 0h2"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><circle cx="10" cy="11" r="6"/><path d="M16 8a6 6 0 1 1-3 10m-3-10v6m-2-3h4"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M19.5 4c1 6-1.6 13-7.5 13-3.1 0-5-2-5-4.8 0-5 5-7.8 12.5-8.2ZM4 20c2.5-4.3 5.2-6.9 9.5-9.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.3 6m-2.3-6V5m0 6h6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="3"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M6 5v14m12-13-8 6 8 6z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14M6 6l8 6-8 6z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+</svg>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="#simulering"><span class="brand-icon"><svg class="icon"><use href="#i-network"/></svg></span>MURMlabbet</a>
+    <nav aria-label="Huvudmeny">
+      <a class="nav-on" href="#simulering">Simulering</a>
+      <a href="#modell"><svg class="icon"><use href="#i-book"/></svg>Modell och källor</a>
+    </nav>
+  </div>
+</header>
+<main id="simulering">
+  <section class="intro">
+    <div><h1>När ska gatan förnyas?</h1>
+    <p>Utforska vad som händer när vatten, avlopp och väg förnyas tillsammans.</p></div>
+    <button class="button secondary tour" id="example"><svg class="icon"><use href="#i-play"/></svg>Visa ett exempel</button>
+  </section>
+  <noscript><p class="app-status">MURMlabbet behöver JavaScript. Öppna HTML-filen i en webbläsare med JavaScript aktiverat.</p></noscript>
+  <p id="app-startup" class="app-status" role="status">Startar simuleringen …</p>
+  <div class="dashboard">
+    <aside class="card settings" aria-label="Modellinställningar">
+      <div class="settings-title"><span class="icon-box"><svg class="icon"><use href="#i-sliders"/></svg></span><h2>Inställningar</h2></div>
+      <div class="knob">
+        <label for="window">Samordningsfönster <span>τ</span></label>
+        <div class="knob-value"><output id="window-out" for="window">20</output> <span>år</span></div>
+        <input id="window" type="range" min="0" max="100" step="1" value="20">
+        <div class="ends"><span>0 år</span><span>100 år</span></div>
+        <p>Så många år får en förnyelse som mest tidigareläggas.</p>
+      </div>
+      <div class="assumptions">
+        <button class="setting-row" data-editor="curves"><span class="icon-box"><svg class="icon"><use href="#i-curve"/></svg></span><span>Herz-kurvor<small>Befintligt och efter förnyelse</small></span><svg class="icon arrow"><use href="#i-chevron"/></svg></button>
+        <button class="setting-row" data-editor="cohorts"><span class="icon-box"><svg class="icon"><use href="#i-calendar"/></svg></span><span>Åldersstruktur<small>Anläggningsår vid start</small></span><svg class="icon arrow"><use href="#i-chevron"/></svg></button>
+        <button class="setting-row" data-editor="units"><span class="icon-box"><svg class="icon"><use href="#i-coins"/></svg></span><span>Pris och utsläpp<small>Per meter och åtgärd</small></span><svg class="icon arrow"><use href="#i-chevron"/></svg></button>
+      </div>
+      <div class="settings-footer">
+        <button class="text-button" data-editor="seed">Slumptal <span id="seed-display">1264</span></button>
+        <button class="text-button" id="reset" title="Återställ alla standardvärden"><svg class="icon"><use href="#i-reset"/></svg>Återställ</button>
+      </div>
+    </aside>
+    <div class="work">
+      <section class="card map-card" aria-labelledby="map-title">
+        <div class="card-head map-head">
+          <div><h2 id="map-title">Lindängen</h2><p id="map-meta">Fiktivt miljonprogramsområde · 162 sträckor · 50 km</p></div>
+          <div class="segmented" role="group" aria-label="Kartlager">
+            <button id="mode-events" aria-pressed="true">Åtgärder</button>
+            <button id="mode-cohorts" aria-pressed="false">Anläggningsår</button>
+          </div>
+        </div>
+        <div class="map-pair">
+          <section class="map-pane" aria-labelledby="map-plan-title">
+            <h3 id="map-plan-title"><i class="map-scenario-line"></i>Samordning <span id="map-window">20 år</span></h3>
+            <div class="map-area"><svg id="map-plan" class="map-svg" viewBox="0 0 780 520" aria-labelledby="map-plan-title"></svg></div>
+          </section>
+          <section class="map-pane" aria-labelledby="map-baseline-title">
+            <h3 id="map-baseline-title"><i class="map-scenario-line separate"></i>Separat planering <span>0 år</span></h3>
+            <div class="map-area"><svg id="map-baseline" class="map-svg" viewBox="0 0 780 520" aria-labelledby="map-baseline-title"></svg></div>
+          </section>
+        </div>
+        <div id="map-legend" class="map-legend" aria-label="Kartförklaring"></div>
+      </section>
+      <section class="card playback" aria-label="Simuleringens tidslinje">
+        <div class="transport">
+          <button class="button primary play" id="play"><svg class="icon"><use href="#i-play"/></svg><span>Spela</span></button>
+          <button class="icon-button" id="rewind" aria-label="Till start" title="Till start"><svg class="icon"><use href="#i-back"/></svg></button>
+          <button class="icon-button" id="step" aria-label="Ett år framåt" title="Ett år framåt"><svg class="icon"><use href="#i-next"/></svg></button>
+        </div>
+        <div class="timeline">
+          <div class="timeline-months" id="timeline-marks" aria-hidden="true"></div>
+          <label for="time" class="sr-only">Simuleringsår</label>
+          <input type="range" id="time" min="2030" max="2170" value="2030">
+        </div>
+        <div class="clock"><output id="year" for="time">2030</output><label class="sr-only" for="speed">Spelhastighet</label><select id="speed" title="Spelhastighet"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option></select></div>
+      </section>
+      <section class="results" aria-labelledby="result-title">
+        <div class="result-head"><div><h2 id="result-title">Resultat över tid</h2><p id="result-sub"></p></div><div class="result-key"><span><i></i><b id="result-label">20 års fönster</b></span><span><i></i>Separat planering</span></div></div>
+        <div class="metrics">
+          <section class="card metric" aria-labelledby="cost-name"><div class="metric-head"><span class="icon-box"><svg class="icon"><use href="#i-coins"/></svg></span><h3 id="cost-name">Ackumulerad kostnad</h3></div><div class="metric-numbers" id="cost-numbers"></div><svg class="chart" id="cost-chart" viewBox="0 0 420 166" role="img"></svg></section>
+          <section class="card metric" aria-labelledby="carbon-name"><div class="metric-head"><span class="icon-box"><svg class="icon"><use href="#i-leaf"/></svg></span><h3 id="carbon-name">Ackumulerade utsläpp</h3></div><div class="metric-numbers" id="carbon-numbers"></div><svg class="chart" id="carbon-chart" viewBox="0 0 420 166" role="img"></svg></section>
+        </div>
+        <div class="card counts" id="counts"></div>
+      </section>
+      <section class="card method" id="modell" aria-labelledby="method-title">
+        <h2 id="method-title">Modell och källor</h2>
+        <details open><summary>Så fungerar samordningsfönstret</summary><p>När vatten, avlopp eller väg på en gata når slutet av sin simulerade livslängd startar ett projekt. Med ett fönster på 20 år får de andra delarna följa med om deras beräknade behov ligger högst 20 år framåt. När en del förnyas börjar den om med en livslängd från kurvan för den valda metoden. Separat planering motsvarar ett fönster på 0 år och samlar bara behov som inträffar samtidigt.</p><p>Båda scenarierna börjar med samma nät, samma första förnyelsebehov och återanvänder samma slumptal per sträcka, del och förnyelseomgång. Resultaten visar en möjlig utveckling för det fiktiva området och kostnaderna summeras utan diskontering. Kartlagret Åtgärder visar de fem kalenderåren efter det valda året, inom simuleringens slutår. Om flera projekt planeras på samma sträcka visar kartans färg det första. Projekten beräknas med förnyelsetider som kan ligga inom ett kalenderår.</p><p>Kartlagret Anläggningsår visar per sträcka det senaste anläggningsåret bland vatten, avlopp och väg vid valt år. Varje anläggningsdecennium har en egen färg.</p></details>
+        <details><summary>Herz-kurvor, ålder och korrelation</summary><p>T₁₀₀ anger åldern då andelen i drift börjar sjunka. Vid T₅₀ och T₁₀ är 50 respektive 10 procent i drift. Befintligt vatten och avlopp använder en vald kurva vardera för alla decennier. De objekt som finns med år 2030 antas fortfarande vara i drift, vilket innebär att vi drar deras första förnyelseår ur den del av livslängdsfördelningen som återstår vid starten.</p><p>Livslängderna för vatten, avlopp och väg dras oberoende av varandra (ρ = 0).</p></details>
+        <details><summary>Koppling till MURM</summary><p>Det bifogade MURM-underlaget använder Herz-koefficienterna a, b och c och villkorar första livslängden på att tillgången är i drift vid startåret. Det gör MURMlabbet också. Här anges samma kurvform med åldrarna T₁₀₀, T₅₀ och T₁₀. MURMlabbet simulerar den proaktiva regeln med ett fast fönster i år och räknar förnyelsetider inom kalenderåret.</p><p>Kostnads- och utsläppstabellerna i det bifogade exemplet innehåller fyra kombinationer med vägåtgärd. MURMlabbet använder de sju kombinationerna från den publicerade tabellen och livslängder för både öppet schakt och schaktfria metoder.</p></details>
+        <details><summary>Varifrån kommer standardvärdena?</summary>
+          <ul>
+            <li>Åtgärdsregeln, meterpriserna och utsläppsfaktorerna för Luleå kommer från Pericault, Viklander &amp; Hedström, <i>Water Research</i> (2023), figur 1 och tabell 2. Standardpriserna har räknats om från euro med 2023 års genomsnittskurs, 11,4765 kr per euro, och avrundats till hela kronor. Användarens prisändringar anges direkt i kr/m. <a href="https://doi.org/10.1016/j.watres.2023.119912" target="_blank" rel="noopener">Läs artikeln</a> · <a href="https://valutakurs.nu/valutakurser/arsgenomsnitt/2023/" target="_blank" rel="noopener">Se 2023 års kurs</a>.</li>
+            <li>Herz-värdena för befintligt och förnyat vatten och avlopp samt vägens överbyggnad kommer från samma författare i <i>Journal of Hydroinformatics</i> (2026), tabell 2. För metoden gäller bland annat att avlopp + väg använder strumpinfodring för avloppet. <a href="https://doi.org/10.2166/hydro.2026.135" target="_blank" rel="noopener">Läs artikeln</a>.</li>
+            <li>Lindängen har en fiktiv åldersprofil på 50 km med en tyngdpunkt 1965–1974 och mindre utbyggnader fram till 2020. Svenskt Vattens M159 (2026), figurerna 3 och 8, ger referens för den svenska utbyggnaden av vatten- och spillvattennätet. Väg, vatten och avlopp har samma anläggningsår vid simuleringens start på varje sträcka. <a href="https://vattenbokhandeln.svensktvatten.se/produkt/uppdatering-av-fornyelsebehovet-och-livslangdskurvor-for-va-ledningar/" target="_blank" rel="noopener">Se M159</a>.</li>
+            <li>Kartans bostadsgator och grönstråk är inspirerade av området kring Trolltjärn på Bergnäset i Luleå. Lindängen är ett fiktivt gatunät. <a href="https://www.lulea.se/download/18.3a6fa4f819b1174b4a63802/1766130605954/Allm%C3%A4nna%20lokala%20ordningsf%C3%B6reskrifter%20Lule%C3%A5%20kommun.pdf#page=11" target="_blank" rel="noopener">Se kommunens karta</a>.</li>
+          </ul>
+        </details>
+      </section>
+    </div>
+  </div>
+</main>
+<dialog id="street-dialog" class="street-dialog" aria-labelledby="street-title">
+  <div class="street-card">
+    <div class="card-head street-head">
+      <span class="icon-box"><svg class="icon"><use href="#i-pin"/></svg></span>
+      <div><h2 id="street-title">Gatusträcka</h2><p id="street-meta"></p></div>
+      <button class="icon-button" id="street-close" type="button" aria-label="Stäng sträckinformation" autofocus><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <label class="sr-only" for="street-select">Välj gatusträcka</label>
+    <select id="street-select" class="street-select"></select>
+    <div id="street-story"></div>
+    <div id="street-compare"></div>
+    <button class="text-button next-street" id="street-history" type="button">Alla åtgärder på sträckan <svg class="icon"><use href="#i-arrow"/></svg></button>
+  </div>
+</dialog>
+<dialog id="editor" aria-labelledby="editor-title">
+  <div class="dialog-frame">
+    <header class="dialog-head"><div><h2 id="editor-title"></h2><p id="editor-sub"></p></div><button class="icon-button" id="editor-close" aria-label="Stäng"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <form id="editor-form">
+      <div id="editor-body"></div>
+      <p class="form-error" id="editor-error" role="alert"></p>
+      <footer id="editor-foot"><button type="button" class="button secondary" id="editor-cancel">Avbryt</button><button class="button primary" id="editor-save" type="submit">Tillämpa</button></footer>
+    </form>
+  </div>
+</dialog>
+<script>
+(() => {
+"use strict";
+
+const START = 2030;
+const END = 2170;
+const YEARS = END - START + 1;
+const ASSETS = ["Vatten", "Avlopp", "Väg"];
+const ASSET_COLORS = ["#3074cb", "#915bb3", "#a76d2b"];
+const FIRST_DECADE = 1960;
+const LAST_INSTALLATION_YEAR = 2020;
+const DECADES = Array.from({length:(LAST_INSTALLATION_YEAR - FIRST_DECADE) / 10 + 1}, (_, i) => FIRST_DECADE + i * 10);
+const DECADE_COLORS = [
+  "#1d755c", "#62a080", "#a88332", "#936aa0", "#467dbe", "#c66145",
+  "#328a8c", "#9d4779", "#6f8c31", "#4d5ba0", "#b47736", "#29726d",
+  "#7954a1", "#b34858", "#5480a1", "#737d41", "#4b7f54", "#af6b84",
+  "#595e92", "#9a734a", "#427178", "#8d5960"
+];
+const decadeOf = year => year - year % 10;
+const decadeColor = decade => DECADE_COLORS[(decade - FIRST_DECADE) / 10];
+const SEK_PER_EURO = 11.4765;
+const PROFILES = [
+  ["Vatten", "Befintligt", [30, 50, 80], "#3074cb", "Segjärn före 1980"],
+  ["Avlopp", "Befintligt", [30, 125, 175], "#915bb3", "Betong eller PVC efter 1970"],
+  ["Väg", "Befintligt", [50, 80, 110], "#a76d2b", "Överbyggnad, färre än 1 000 fordon/dygn"],
+  ["Vatten", "Öppet schakt", [50, 125, 160], "#3074cb", "Ny PE-ledning"],
+  ["Vatten", "Schaktfritt", [30, 77, 100], "#3074cb", "PE, rörspräckning"],
+  ["Avlopp", "Öppet schakt", [30, 125, 175], "#915bb3", "Ny PVC-ledning"],
+  ["Avlopp", "Schaktfritt", [27, 100, 170], "#915bb3", "Strumpinfodring (CIPP)"],
+  ["Väg", "Efter förnyelse", [50, 80, 110], "#a76d2b", "Samma typ av överbyggnad"]
+];
+const ACTIONS = {
+  1: ["Vatten", 1300, 9, "Rörspräckning"],
+  2: ["Avlopp", 400, 15, "Strumpinfodring"],
+  3: ["Vatten + avlopp", 1700, 24, "Rörspräckning och strumpinfodring"],
+  4: ["Väg", 500, 41, "Öppet schakt"],
+  5: ["Vatten + väg", 1000, 57, "Öppet schakt"],
+  6: ["Avlopp + väg", 900, 56, "Strumpinfodring och öppet schakt"],
+  7: ["Vatten + avlopp + väg", 1300, 77, "Öppet schakt"]
+};
+const ACTION_COLORS = {1:"#4084d0", 2:"#9565b3", 3:"#16815f", 4:"#bc852f", 5:"#16815f", 6:"#16815f", 7:"#16815f"};
+const ACTION_ORDER = [1, 2, 4, 3, 5, 6, 7];
+const ACTION_ASSETS = Object.fromEntries(ACTION_ORDER.map(mask => [mask, ASSETS.map((_, i) => i).filter(i => mask & (1 << i))]));
+const defaults = () => ({
+  window: 20,
+  seed: 1264,
+  km: [13, 19, 7.5, 5, 3, 1.75, .75],
+  profiles: PROFILES.map(profile => [...profile[2]]),
+  units: Object.fromEntries(ACTION_ORDER.map(mask => {
+    const [, euro, carbon] = ACTIONS[mask];
+    return [mask, [Math.round(euro * SEK_PER_EURO), carbon]];
+  }))
+});
+
+const logExpm1 = x => x > 40 ? x : Math.log(Math.expm1(x));
+const softplus = x => x > 40 ? x : Math.log1p(Math.exp(x));
+function fitHerz([c, t50, t10]) {
+  const medianGap = t50 - c;
+  const tailGap = t10 - c;
+  if (!(c >= 0 && medianGap > 0 && tailGap > medianGap && tailGap / medianGap <= Math.log(10) / Math.log(2))) {
+    throw new Error("Välj T₁₀₀ < T₅₀ < T₁₀ och sätt T₁₀ närmare T₅₀ för en giltig Herz-kurva.");
+  }
+  let low = Math.log(2) / medianGap;
+  let high = Math.log(9) / (tailGap - medianGap) + low;
+  for (let i = 0; i < 55; i++) {
+    const mid = (low + high) / 2;
+    if (logExpm1(mid * tailGap) - logExpm1(mid * medianGap) > Math.log(9)) high = mid;
+    else low = mid;
+  }
+  const b = (low + high) / 2;
+  const logD = logExpm1(b * medianGap);
+  const logSurvival = age => age <= c ? 0 : -softplus(logExpm1(b * (age - c)) - logD);
+  const inverseLogSurvival = logS => c + softplus(logD + Math.log(-Math.expm1(logS)) - logS) / b;
+  return {
+    survival(age) {
+      return Math.exp(logSurvival(age));
+    },
+    inverse(u) {
+      const p = Math.min(1 - 1e-12, Math.max(1e-12, u));
+      return inverseLogSurvival(Math.log1p(-p));
+    },
+    conditionalInverse(u, age) {
+      const p = Math.min(1 - 1e-12, Math.max(1e-12, u));
+      return Math.max(age, inverseLogSurvival(logSurvival(age) + Math.log1p(-p)));
+    }
+  };
+}
+
+function randomGenerator(seed) {
+  let state = seed >>> 0;
+  return () => {
+    let n = state = (state + 0x6d2b79f5) >>> 0;
+    n = Math.imul(n ^ n >>> 15, n | 1);
+    n ^= n + Math.imul(n ^ n >>> 7, n | 61);
+    return ((n ^ n >>> 14) >>> 0) / 4294967296;
+  };
+}
+function normals(random) {
+  const radius = () => Math.sqrt(-2 * Math.log(1 - random()));
+  const r = radius();
+  const angle = 2 * Math.PI * random();
+  return [r * Math.cos(angle), r * Math.sin(angle), radius() * Math.cos(2 * Math.PI * random())];
+}
+function normalCDF(z) {
+  const t = 1 / (1 + .2316419 * Math.abs(z));
+  const tail = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) *
+    t * (.319381530 + t * (-.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return z >= 0 ? 1 - tail : tail;
+}
+
+// Keep the same seeded draws as the original zero-correlation scenario.
+const independentUniforms = random => normals(random).map(normalCDF);
+
+const MAP_WIDTH = 780;
+const MAP_HEIGHT = 520;
+const LAKE_PATH = "M357 291 C358 277 369 268 388 269 C407 269 421 266 434 278 C447 291 444 316 435 330 C426 343 404 348 386 342 C374 337 361 335 355 321 C351 310 352 302 357 291Z";
+const NEIGHBORHOODS = [
+  {name:"Tallkanten", label:[272,26], boundary:"M58 127 C65 87 108 46 177 43 C220 36 246 10 312 19 C359 25 392 53 478 55 C525 63 532 110 548 157 C486 172 423 156 363 156 C290 173 229 183 178 166 C135 151 87 155 58 127Z"},
+  {name:"Bergbacken", label:[670,107], boundary:"M563 165 C589 131 616 104 665 111 C706 110 730 135 751 172 C782 231 772 312 749 354 C723 402 685 435 627 431 C586 426 532 411 532 368 C528 333 550 307 526 278 C521 244 534 201 563 165Z"},
+  {name:"Lindheden", label:[208,291], boundary:"M51 410 C66 371 89 302 141 292 C201 274 237 290 266 333 C304 364 343 375 375 377 C427 364 454 366 509 396 C545 429 515 462 471 470 C409 475 374 505 312 503 C253 489 212 474 181 480 C119 486 63 463 51 410Z"}
+];
+const STREETS = [];
+const points = (...coordinates) => coordinates.map(([x, y]) => ({x, y}));
+const pointBetween = (a, b) => ({x:(a.x + b.x) / 2, y:(a.y + b.y) / 2});
+const distanceBetween = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+function roadPoint(a, control, b, t) {
+  const u = 1 - t;
+  return {x:u * u * a.x + 2 * t * u * control.x + t * t * b.x,
+    y:u * u * a.y + 2 * t * u * control.y + t * t * b.y};
+}
+
+function addStreet(a, b, name, block, control, residential) {
+  const {x, y} = roadPoint(a, control, b, .5);
+  let length = 0;
+  let previous = a;
+  for (let step = 1; step <= 8; step++) {
+    const next = roadPoint(a, control, b, step / 8);
+    length += distanceBetween(previous, next);
+    previous = next;
+  }
+  STREETS.push({
+    id:STREETS.length, a, b, control, x, y, distance:length, name, block, residential,
+    d:`M${a.x.toFixed(1)} ${a.y.toFixed(1)}Q${control.x.toFixed(1)} ${control.y.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`
+  });
+}
+
+function curveBetween(a, b, bend) {
+  const length = distanceBetween(a, b);
+  return {x:(a.x + b.x) / 2 - (b.y - a.y) / length * bend,
+    y:(a.y + b.y) / 2 + (b.x - a.x) / length * bend};
+}
+
+function addRoad(name, nodes, bend = 4, residential = true) {
+  let block = 1;
+  for (let i = 0; i < nodes.length - 1; i++) {
+    const a = nodes[i], b = nodes[i + 1];
+    const control = curveBetween(a, b, i % 2 ? -bend : bend);
+    if (distanceBetween(a, b) > 42) {
+      const halfway = roadPoint(a, control, b, .5);
+      addStreet(a, halfway, name, block++, pointBetween(a, control), residential);
+      addStreet(halfway, b, name, block++, pointBetween(control, b), residential);
+    } else {
+      addStreet(a, b, name, block++, control, residential);
+    }
+  }
+}
+
+const north = points([73,126], [138,114], [205,101], [272,98], [339,105], [410,119], [478,135], [532,156]);
+const tall = [north[1], ...points([145,75], [190,58], [246,51], [309,57], [368,68], [430,76], [476,87]), north[6]];
+const row = [north[1], ...points([183,141], [237,155], [288,148], [327,130]), north[4]];
+addRoad("Tallkantsvägen", north);
+addRoad("Tallstigen", tall);
+addRoad("Hedstigen", row);
+addRoad("Kottgränd", [tall[4], ...points([303,36], [325,31])], 2);
+addRoad("Granvägen", [tall[2], ...points([198,77]), north[2]], 2);
+addRoad("Mossgränd", [tall[5], ...points([358,88], [381,94])], 3);
+addRoad("Lärkgränd", [north[7], ...points([532,120], [552,107])], 3);
+
+const east = [north[7], ...points([584,165], [635,169], [687,185], [720,221], [725,268], [716,323], [685,371], [646,391])];
+const ridge = [east[1], ...points([566,208], [582,248], [608,279], [602,320], [571,354], [584,383]), east[8]];
+addRoad("Bergbacksvägen", east, 5);
+addRoad("Bergstigen", ridge, -4);
+addRoad("Utsiktsvägen", [ridge[2], ...points([637,240], [677,228]), east[4]], 4);
+addRoad("Stenbacksvägen", [ridge[4], ...points([642,311], [678,319]), east[6]], 3);
+addRoad("Rönngränd", [east[2], ...points([634,141], [649,125])], 3);
+addRoad("Berghällsgränd", [east[3], ...points([686,159], [710,149])], -3);
+addRoad("Höjdgränd", [east[5], ...points([750,269], [755,250])], 3);
+addRoad("Hällmarksvägen", [ridge[3], ...points([574,280], [546,268])], -3);
+addRoad("Bergparksgränd", [ridge[5], ...points([542,353], [532,373])], 4);
+
+const south = points([60,402], [116,372], [172,368], [223,387], [277,414], [339,433], [410,425], [472,414], [525,419]);
+const meadow = [south[1], ...points([116,337], [145,313], [192,308], [233,325], [253,355]), south[4]];
+const terrace = [south[0], ...points([82,449], [138,460], [193,449], [244,454], [286,474], [336,481], [375,465]), south[6]];
+addRoad("Lindhedsvägen", south, 5);
+addRoad("Ängslingan", meadow);
+addRoad("Lönnvägen", terrace);
+addRoad("Björkvägen", [south[2], ...points([175,340]), meadow[3]], -3);
+addRoad("Lindgränd", [south[3], ...points([207,419]), terrace[3]], 4);
+addRoad("Starrvägen", [south[5], ...points([384,393], [429,383], [467,390]), south[7]], 3);
+addRoad("Sävgränd", [meadow[4], ...points([252,319], [260,302])], 3);
+addRoad("Brunnsgränd", [terrace[5], ...points([280,448], [263,438])], -2);
+
+addRoad("Skogsbrynet", [north[0], ...points([45,165], [42,219], [52,267], [39,323], [44,365]), south[0]], 5, false);
+addRoad("Hedleden", [east[8], ...points([604,410], [570,427]), south[8]], 4, false);
+
+function installationYear(decade, draw) {
+  // Concentrate the two oldest cohorts around the 1965–1974 expansion.
+  if (decade === 1960 || decade === 1970) {
+    const firstHalf = decade === 1960 ? .10 : .90;
+    return draw < firstHalf
+      ? decade + Math.floor(draw / firstHalf * 5)
+      : decade + 5 + Math.floor((draw - firstHalf) / (1 - firstHalf) * 5);
+  }
+  return decade + Math.floor(draw * Math.min(10, LAST_INSTALLATION_YEAR - decade + 1));
+}
+
+function createNetwork(km, seed) {
+  const total = km.reduce((sum, value) => sum + value, 0);
+  const ranked = [...STREETS].sort((a, b) => {
+    const rank = s => Math.hypot((s.x - 195) * .89, s.y - 250) + Math.sin(s.id * 2.4) * 17;
+    return rank(a) - rank(b);
+  });
+  const positive = km.filter(Boolean).length;
+  const quotas = km.map(value => value / total * (ranked.length - positive));
+  const counts = quotas.map((value, i) => Math.floor(value) + Number(km[i] > 0));
+  const remaining = ranked.length - counts.reduce((sum, value) => sum + value, 0);
+  const remainderOrder = quotas.map((_, i) => i).filter(i => km[i]).sort((i, j) => quotas[j] % 1 - quotas[i] % 1);
+  remainderOrder.slice(0, remaining).forEach(i => counts[i]++);
+  const network = Array(ranked.length);
+  let offset = 0;
+  for (let cohort = 0; cohort < km.length; cohort++) {
+    const group = ranked.slice(offset, offset + counts[cohort]);
+    offset += group.length;
+    const distance = group.reduce((sum, street) => sum + street.distance, 0);
+    const random = randomGenerator(seed ^ (0x1234 * (cohort + 1)));
+    group.forEach(street => {
+      network[street.id] = {...street, cohort, installed:installationYear(DECADES[cohort], random()),
+        length:km[cohort] * 1000 * street.distance / distance};
+    });
+  }
+  return network;
+}
+
+function latestInstallationYear(street, events, year) {
+  // Any completed project installs at least one asset on the street.
+  for (let i = events.length - 1; i >= 0; i--) {
+    if (events[i].year <= year) return events[i].year;
+  }
+  return street.installed;
+}
+
+function replacementProfile(asset, mask) {
+  if (asset === 0) return mask & 4 ? 3 : 4;
+  if (asset === 1) return mask === 7 ? 5 : 6;
+  return 7;
+}
+
+function runScenario(network, openings, renewalDraws, curves, units, window) {
+  const byYear = Array.from({length:YEARS}, () => []);
+  const byStreet = network.map(street => {
+    const generation = [0, 0, 0];
+    const due = [...openings[street.id]];
+    const events = [];
+    let earliest = Math.min(...due);
+    while (earliest < END + 1) {
+      const ids = ASSETS.map((_, i) => i).filter(i => due[i] - earliest <= window + 1e-8);
+      const mask = ids.reduce((bits, i) => bits | (1 << i), 0);
+      const year = Math.floor(earliest);
+      const [price, carbon] = units[mask];
+      const event = {
+        year, time:earliest, street:street.id, mask, cost:price * street.length, carbon:carbon * street.length,
+        items:ids.map(asset => ({
+          asset, early:Math.max(0, due[asset] - earliest), due:due[asset], generation:generation[asset]
+        }))
+      };
+      events.push(event);
+      byYear[year - START].push(event);
+      for (const asset of ids) {
+        const profile = replacementProfile(asset, mask);
+        const draw = renewalDraws(street.id, asset, ++generation[asset]);
+        due[asset] = earliest + Math.max(1e-8, curves[profile].inverse(draw));
+      }
+      earliest = Math.min(...due);
+    }
+    return events;
+  });
+  const totals = [];
+  let summary = {cost:0, carbon:0, projects:0, joint:0, early:0};
+  for (const events of byYear) {
+    summary = {...summary};
+    for (const event of events) {
+      summary.cost += event.cost;
+      summary.carbon += event.carbon;
+      summary.projects++;
+      summary.joint += Number(event.items.length > 1);
+      summary.early += event.items.filter(item => item.early > 1e-8).length;
+    }
+    totals.push(summary);
+  }
+  return {byYear, byStreet, totals};
+}
+
+function simulate(configuration) {
+  const curves = configuration.profiles.map(fitHerz);
+  const network = createNetwork(configuration.km, configuration.seed);
+  const installedLifetimes = network.map(street => {
+    const random = randomGenerator(configuration.seed ^ Math.imul(street.id + 1, 0x4e3a817d));
+    const uniforms = independentUniforms(random);
+    const age = START - street.installed;
+    // Keep each current asset in operation at the start using its conditional marginal.
+    return uniforms.map((u, asset) => curves[asset].conditionalInverse(u, age));
+  });
+  const openings = network.map(street => installedLifetimes[street.id].map(lifetime => street.installed + lifetime));
+  const draws = network.map(street => {
+    const random = randomGenerator(configuration.seed ^ Math.imul(street.id + 1, 0x794c924d));
+    return {random, generations:[]};
+  });
+  const renewalDraws = (street, asset, generation) => {
+    const draw = draws[street];
+    while (draw.generations.length < generation) draw.generations.push(independentUniforms(draw.random));
+    return draw.generations[generation - 1][asset];
+  };
+  const baseline = runScenario(network, openings, renewalDraws, curves, configuration.units, 0);
+  const plan = configuration.window === 0 ? baseline :
+    runScenario(network, openings, renewalDraws, curves, configuration.units, configuration.window);
+  return {network, baseline, plan, openings, curves};
+}
+
+const $ = id => document.getElementById(id);
+const fmt = (value, digits = 0) => new Intl.NumberFormat("sv-SE", {minimumFractionDigits:digits, maximumFractionDigits:digits}).format(value);
+const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const dateYear = time => Math.floor(time);
+const streetName = street => `${street.name}, sträcka ${street.block}`;
+const TIMELINE_MARKS = Array.from({length:5}, (_, i) => START + i * (END - START) / 4);
+const editor = $("editor");
+const streetDialog = $("street-dialog");
+const FORECAST_YEARS = 5;
+let configuration = defaults();
+let model;
+let year = START;
+let streetId = null;
+let mapFocusId = 0;
+const SCENARIOS = [["plan", "Samordning"], ["baseline", "Separat planering"]];
+let mapMode = "events";
+let timer = null;
+let draft;
+let editorKind;
+let drag = null;
+
+function drawBaseMap() {
+  const forestShapes = [
+    "M8 37C27 7 92 2 133 20 154 29 120 52 108 70 88 102 73 97 55 84 39 74 13 79 8 37Z",
+    "M66 166C143 152 184 174 224 176 285 185 315 156 370 161 415 165 451 157 488 183 520 203 528 250 507 275 488 298 497 343 463 362 423 377 373 349 335 361 288 375 276 307 234 285 197 263 175 290 137 274 116 262 100 243 79 243 54 244 55 194 66 166Z",
+    "M473 509C470 477 518 454 552 455 587 447 629 448 655 453 694 459 732 436 780 409V520H473Z",
+    "M0 470C36 464 42 495 96 483 134 475 144 485 158 520H0Z"
+  ];
+  const forest = forestShapes.map(d => `<path d="${d}" fill="#dbe8cf" stroke="#d3e2ca" stroke-width="1"/>`).join("");
+  const parcels = NEIGHBORHOODS.map(({boundary}, i) =>
+    `<path d="${boundary}" fill="${i === 1 ? "#e4e9d8" : "#ebeadd"}" stroke="#d8e2d0" stroke-width="1"/>`).join("");
+  const labels = NEIGHBORHOODS.map(({name, label:[x, y]}) =>
+    `<text x="${x}" y="${y}" text-anchor="middle">${name}</text>`).join("");
+  const woods = [[48,38,38,20,23], [129,209,46,26,33], [211,227,48,35,46],
+    [283,192,50,21,28], [344,210,47,19,30], [445,198,45,22,32], [488,233,27,42,38],
+    [299,301,20,38,24], [492,327,18,24,17], [46,497,38,15,21], [571,496,60,15,34],
+    [747,473,36,29,25]];
+  let trees = "";
+  for (const [i, [x, y, rx, ry, count]] of woods.entries()) {
+    const random = randomGenerator(745 + i * 19);
+    for (let j = 0; j < count; j++) {
+      const angle = 2 * Math.PI * random();
+      const radius = Math.sqrt(random());
+      const cx = x + rx * radius * Math.cos(angle);
+      const cy = y + ry * radius * Math.sin(angle);
+      const r = 1.8 + random() * 2.9;
+      trees += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${j % 3 ? "#aac493" : "#b7cca4"}" opacity=".8"/>`;
+    }
+  }
+  const roadSamples = STREETS.flatMap(street => [0, .25, .5, .75, 1].map(t => roadPoint(street.a, street.control, street.b, t)));
+  const housingPalette = ["#c9c4af", "#c5c8b3", "#d0c3ad", "#bdc8b9"];
+  let buildings = "";
+  const builtCenters = [];
+  for (const street of STREETS.filter(street => street.residential)) {
+    const random = randomGenerator(592 + street.id * 83);
+    const lots = Math.max(1, Math.floor(street.distance / 12));
+    for (let j = 0; j < lots; j++) {
+      const t = (j + .5) / lots;
+      const center = roadPoint(street.a, street.control, street.b, t);
+      const along = roadPoint(street.a, street.control, street.b, Math.min(1, t + .05));
+      const turn = Math.atan2(along.y - center.y, along.x - center.x);
+      for (const side of [-1, 1]) {
+        const setback = (9 + random() * 4) * side;
+        const lot = {x:center.x - Math.sin(turn) * setback, y:center.y + Math.cos(turn) * setback};
+        if (roadSamples.some(point => distanceBetween(point, lot) < 8) ||
+            builtCenters.some(point => distanceBetween(point, lot) < 7)) continue;
+        builtCenters.push(lot);
+        const width = 6 + random() * 5;
+        const height = 4.5 + random() * 3;
+        buildings += `<rect x="${(lot.x - width / 2).toFixed(1)}" y="${(lot.y - height / 2).toFixed(1)}" width="${width.toFixed(1)}" height="${height.toFixed(1)}" rx=".8" fill="${housingPalette[(street.id + j) % housingPalette.length]}" stroke="#b6bfad" stroke-width=".55" transform="rotate(${(turn * 180 / Math.PI).toFixed(1)} ${lot.x.toFixed(1)} ${lot.y.toFixed(1)})"/>`;
+      }
+    }
+  }
+  const roadLines = STREETS.map(street => `<path d="${street.d}"/>`).join("");
+  const centerLines = STREETS.map(street => `<path class="map-neutral" d="${street.d}"/>`).join("");
+  for (const [scenario] of SCENARIOS) {
+    const svg = $(`map-${scenario}`);
+    svg.innerHTML = `
+      <rect width="${MAP_WIDTH}" height="${MAP_HEIGHT}" fill="#edf0e3"/>
+      <g aria-hidden="true">${parcels}${forest}${trees}${buildings}</g>
+      <g aria-hidden="true">
+        <path d="M296 263C313 240 352 227 388 235 436 229 465 257 466 291 467 320 451 353 406 364 372 367 339 362 327 343 306 323 285 297 296 263Z" fill="#e1ead4" stroke="#d5e4ce"/>
+        <path d="M233 325C267 313 273 284 309 270 329 264 338 262 351 256M432 357C458 360 475 355 493 328S518 289 548 274M304 272C296 241 309 218 326 207" fill="none" stroke="#f8f6e8" stroke-width="2.6" stroke-dasharray="4 4" stroke-linecap="round"/>
+        <g transform="translate(331 233) rotate(-13)" opacity=".8">
+          <rect x="-18" y="-10" width="36" height="20" rx="2" fill="#c6d6ad" stroke="#ecf1df" stroke-width="1"/>
+          <path d="M0-10v20m-18-14h7v8h-7m36-8h-7v8h7" fill="none" stroke="#f3f5e9" stroke-width=".75"/>
+          <circle r="3" fill="none" stroke="#f3f5e9" stroke-width=".75"/>
+        </g>
+        <path d="${LAKE_PATH}" fill="#c4dfde" stroke="#d9e8d2" stroke-width="11"/>
+        <path d="${LAKE_PATH}" fill="none" stroke="#adcdc9" stroke-width="1.5"/>
+        <path d="M365 314q8 6 16 6m37-33q7 1 11 6" fill="none" stroke="#dfedeb" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <g aria-hidden="true" fill="none" stroke="#fafbf5" stroke-width="9.5" stroke-linecap="round">${roadLines}</g>
+      <g aria-hidden="true">${centerLines}</g>
+      <g aria-hidden="true" class="map-label">${labels}</g>
+      <text x="398" y="309" aria-hidden="true" class="map-lake-label" text-anchor="middle">Lindtjärnen</text>
+      <g aria-hidden="true" transform="translate(24 26)"><path d="m0 14 5-12 5 12-5-3z" fill="#436557"/><text x="5" y="-2" text-anchor="middle" font-size="9" fill="#436557">N</text></g>
+      <g id="map-overlays-${scenario}" aria-hidden="true"></g>
+      <g id="map-streets-${scenario}">${STREETS.map(street => `<path data-street="${street.id}" class="map-hit" d="${street.d}" tabindex="-1" role="button" aria-haspopup="dialog" aria-controls="street-dialog" aria-label="${streetName(street)}"><title>${streetName(street)}</title></path>`).join("")}</g>`;
+    const streetPaths = $(`map-streets-${scenario}`);
+    streetPaths.addEventListener("click", event => {
+      const target = event.target.closest("[data-street]");
+      if (!target) return;
+      target.focus();
+      openStreet(Number(target.dataset.street));
+    });
+    streetPaths.addEventListener("keydown", event => {
+      const target = event.target.closest("[data-street]");
+      if (!target) return;
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openStreet(Number(target.dataset.street));
+        return;
+      }
+      const direction = {ArrowRight:[1, 0], ArrowLeft:[-1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1]}[event.key];
+      if (!direction) return;
+      event.preventDefault();
+      const origin = model.network[Number(target.dataset.street)];
+      const candidates = model.network.flatMap(street => {
+        const dx = street.x - origin.x, dy = street.y - origin.y;
+        const along = dx * direction[0] + dy * direction[1];
+        const across = Math.abs(dx * direction[1] - dy * direction[0]);
+        return along > 7 ? [{id:street.id, distance:along + 2.2 * across}] : [];
+      }).sort((a, b) => a.distance - b.distance);
+      if (candidates.length) {
+        mapFocusId = candidates[0].id;
+        refreshMap();
+        streetPaths.children[mapFocusId].focus();
+      }
+    });
+  }
+  const streets = [...STREETS].sort((a, b) => a.name.localeCompare(b.name, "sv") || a.block - b.block);
+  $("street-select").innerHTML = streets.map(street => `<option value="${street.id}">${streetName(street)}</option>`).join("");
+}
+
+function mapKey(color, name) {
+  return `<span class="map-key" style="--key:${color}"><i></i>${name}</span>`;
+}
+
+function upcomingActions(track, id) {
+  return track.byStreet[id].filter(event => event.year > year && event.year <= year + FORECAST_YEARS);
+}
+
+function forecastLabel() {
+  const end = Math.min(END, year + FORECAST_YEARS);
+  return end === year + 1 ? String(end) : `${year + 1}–${end}`;
+}
+
+function refreshMap() {
+  const ageLayer = mapMode === "cohorts";
+  const displayedDecades = new Set();
+  const selectedId = streetDialog.open ? streetId : null;
+  const route = selectedId === null ? null : model.network[selectedId];
+  const chosen = route ? `<path d="${route.d}" class="map-event" stroke="#fbfcf1" stroke-width="14"/><path d="${route.d}" class="map-event" stroke="#154d3b" stroke-width="11"/>` : "";
+  for (const [scenario] of SCENARIOS) {
+    const track = model[scenario];
+    const hitPaths = $(`map-streets-${scenario}`).children;
+    const paths = model.network.map(street => {
+      const isSelected = selectedId === street.id;
+      const hit = hitPaths[street.id];
+      hit.setAttribute("tabindex", street.id === mapFocusId ? "0" : "-1");
+      hit.setAttribute("aria-expanded", String(isSelected));
+      if (ageLayer) {
+        const installed = latestInstallationYear(street, track.byStreet[street.id], year);
+        const decade = decadeOf(installed);
+        displayedDecades.add(decade);
+        describeMapStreet(hit, `${streetName(street)}, senaste anläggningsår ${installed}`);
+        return `<path d="${street.d}" class="map-event" data-installation-year="${installed}" data-age-street="${street.id}" stroke="${decadeColor(decade)}" stroke-width="${isSelected ? 6.4 : 5.2}"/>`;
+      }
+      const [event] = upcomingActions(track, street.id);
+      if (event) {
+        describeMapStreet(hit, `${streetName(street)}, ${ACTIONS[event.mask][0]} ${event.year}`);
+        return `<path d="${street.d}" class="map-event" stroke="${ACTION_COLORS[event.mask]}" stroke-width="7"/>`;
+      }
+      describeMapStreet(hit, streetName(street));
+      return isSelected ? `<path d="${street.d}" class="map-event" stroke="#e0eede" stroke-width="4"/>` : "";
+    });
+    $(`map-overlays-${scenario}`).innerHTML = chosen + paths.join("");
+  }
+  const keys = ageLayer ?
+    [...displayedDecades].sort((a, b) => a - b).map(decade => mapKey(decadeColor(decade), `${decade}-tal`)) :
+    [mapKey(ACTION_COLORS[1], "Vatten"), mapKey(ACTION_COLORS[2], "Avlopp"),
+      mapKey(ACTION_COLORS[4], "Väg"), mapKey(ACTION_COLORS[7], "Samordnat")];
+  const note = ageLayer ? "Senaste anläggningsår för vatten, avlopp eller väg." :
+    year === END ? "Simuleringen slutar här." : `Första planerade åtgärd per sträcka under ${forecastLabel()}.`;
+  $("map-legend").innerHTML = keys.join("") + `<span class="map-note" id="map-note">${note} Klicka på en sträcka för detaljer.</span>`;
+}
+
+function describeMapStreet(hit, label) {
+  if (hit.getAttribute("aria-label") === label) return;
+  hit.setAttribute("aria-label", label);
+  hit.firstElementChild.textContent = label;
+}
+
+function firstActions(track, id) {
+  const result = Array(3).fill(null);
+  for (const event of track.byStreet[id]) {
+    for (const item of event.items) if (item.generation === 0) result[item.asset] = event;
+  }
+  return result;
+}
+function exampleFor(id) {
+  const baseline = firstActions(model.baseline, id);
+  const candidates = model.plan.byStreet[id].flatMap(event => event.items
+    .filter(item => item.generation === 0 && item.early > 1e-8)
+    .map(item => ({event, item, baseline:baseline[item.asset], advance:item.early})));
+  return candidates.sort((a, b) => Number(b.baseline?.items.length === 1) - Number(a.baseline?.items.length === 1) || b.advance - a.advance)[0];
+}
+function refreshStreet() {
+  if (!streetDialog.open) return;
+  const street = model.network[streetId];
+  $("street-title").textContent = street.name;
+  $("street-meta").textContent = `Sträcka ${street.block} · ${fmt(street.length)} m · anlagd ${street.installed}`;
+  $("street-select").value = String(streetId);
+  const example = exampleFor(streetId);
+  let story;
+  if (example) {
+    const {item, event, baseline, advance} = example;
+    const asset = ["Vattenledningen", "Avloppsledningen", "Vägen"][item.asset];
+    const when = dateYear(item.due);
+    const relative = fmt(advance, advance < 1 ? 1 : 0);
+    const replaced = baseline?.items.length === 1 && baseline.year > event.year;
+    const headline = advance < 1 ? `${asset} förnyas tidigare` : `${asset} förnyas ${relative} år tidigare`;
+    const detail = replaced ?
+      `Med samordning ingår den i projektet ${event.year}. Vid separat planering hade den fått ett eget projekt ${baseline.year}.` :
+      `Med samordning ingår den i projektet ${event.year}. Det första egna behovet låg ${when}.`;
+    story = `<strong>${headline}</strong><p>${detail}</p>`;
+  } else {
+    story = `<strong>Första förnyelsen på sträckan</strong><p>${configuration.window === 0 ? "Öka fönstret för att pröva om något arbete kan flyttas till ett tidigare projekt." : "På den här sträckan tidigareläggs ingen första förnyelse med det valda fönstret."}</p>`;
+  }
+  $("street-story").innerHTML = `<div class="story">${story}</div>`;
+  const base = firstActions(model.baseline, streetId);
+  const plan = firstActions(model.plan, streetId);
+  const rows = ASSETS.map((asset, i) => {
+    const baseYear = base[i]?.year;
+    const planYear = plan[i]?.year;
+    const earlier = planYear !== undefined && (baseYear === undefined || planYear < baseYear);
+    const cell = y => y === undefined ? "Efter 2170" : y;
+    return `<tr><td><i class="asset-dot" style="--dot:${ASSET_COLORS[i]}"></i>${asset}</td><td class="${earlier ? "earlier" : ""}">${cell(planYear)}${earlier ? " ↙" : ""}</td><td>${cell(baseYear)}</td></tr>`;
+  });
+  const now = SCENARIOS.map(([scenario, label]) => {
+    const events = model[scenario].byStreet[streetId];
+    let current;
+    if (mapMode === "cohorts") {
+      const installed = latestInstallationYear(street, events, year);
+      current = `<span class="event-pill">${installed} · ${year - installed} år sedan</span>`;
+    } else {
+      current = upcomingActions(model[scenario], streetId)
+        .map(event => `<span class="event-pill">${event.year} · ${ACTIONS[event.mask][0]}</span>`).join("") || "<span>Ingen åtgärd</span>";
+    }
+    return `<div><span class="scenario-name">${label}</span>${current}</div>`;
+  }).join("");
+  const heading = mapMode === "cohorts" ? `Senaste anläggningsår vid ${year}` :
+    year === END ? "Senare åtgärder" : `Planerade åtgärder ${forecastLabel()}`;
+  $("street-compare").innerHTML = `<table class="street-table"><thead><tr><th scope="col">Första förnyelse</th><th scope="col">Samordning</th><th scope="col">Separat</th></tr></thead><tbody>${rows.join("")}</tbody></table>
+  <div class="street-now"><b>${heading}</b>${now}</div>`;
+}
+function selectStreet(id) {
+  streetId = id;
+  mapFocusId = id;
+  refreshMap();
+  refreshStreet();
+}
+function openStreet(id) {
+  stop();
+  if (!streetDialog.open) streetDialog.showModal();
+  selectStreet(id);
+}
+
+function chooseExample() {
+  let selected = null;
+  let best = -Infinity;
+  for (const street of model.network) {
+    const found = exampleFor(street.id);
+    if (!found || found.event.year <= START) continue;
+    const score = (found.baseline?.items.length === 1 ? 50 : 0) +
+      Math.min(20, found.advance) - Math.abs(found.event.year - 2040) * .45;
+    if (score > best) {
+      best = score;
+      selected = {id:street.id, year:found.event.year};
+    }
+  }
+  if (!selected) {
+    const first = model.plan.byYear.findIndex((events, index) => index > 0 && events.length);
+    if (first < 0) {
+      $("map-note").textContent = "Det finns inga exempel på kommande åtgärder med de här inställningarna.";
+      return;
+    }
+    selected = {id:model.plan.byYear[first][0].street, year:first + START};
+  }
+  mapFocusId = selected.id;
+  mapMode = "events";
+  refreshMapControls();
+  setYear(selected.year - 1);
+  $("map-note").textContent = `Första planerade åtgärd per sträcka under ${forecastLabel()}. Exemplet finns på ${streetName(model.network[selected.id])}.`;
+}
+
+const chartLeft = 44, chartRight = 413, chartTop = 13, chartBottom = 137;
+const chartX = idx => chartLeft + idx / (YEARS - 1) * (chartRight - chartLeft);
+function chartPath(series, metric, y, finish = YEARS - 1) {
+  let d = `M${chartLeft} ${y(series[0][metric]).toFixed(1)}`;
+  for (let i = 1; i <= finish; i++) {
+    d += `H${chartX(i).toFixed(1)}V${y(series[i][metric]).toFixed(1)}`;
+  }
+  return d;
+}
+function chartMarkup(metric, label, factor, unit) {
+  const reference = model.baseline.totals;
+  const planned = model.plan.totals;
+  const max = Math.max(reference.at(-1)[metric], planned.at(-1)[metric], factor / 10) / factor;
+  const power = 10 ** Math.floor(Math.log10(max / 4));
+  const rough = max / (4 * power);
+  const step = ([1, 2, 2.5, 5, 10].find(v => v >= rough) || 10) * power;
+  const roof = step * 4;
+  const precision = [0, 1, 2, 3, 4, 5, 6].find(digits => {
+    const scaled = step * 10 ** digits;
+    return Math.abs(scaled - Math.round(scaled)) < 1e-8 && scaled >= .99;
+  }) ?? 6;
+  const y = value => chartBottom - value / factor / roof * (chartBottom - chartTop);
+  const idx = year - START;
+  const marker = chartX(idx);
+  const track = planned[idx][metric];
+  const base = reference[idx][metric];
+  const fullBase = chartPath(reference, metric, y);
+  const fullPlan = chartPath(planned, metric, y);
+  const grid = Array.from({length:5}, (_, i) => {
+    const value = i * step;
+    const py = y(value * factor);
+    return `<path d="M${chartLeft} ${py}H${chartRight}" stroke="#e5ece5"/><text x="${chartLeft-6}" y="${py+3}" text-anchor="end">${fmt(value, precision)}</text>`;
+  }).join("");
+  const years = TIMELINE_MARKS.map((mark, i, all) =>
+    `<text x="${chartX(mark - START)}" y="156" text-anchor="${i === 0 ? "start" : i === all.length - 1 ? "end" : "middle"}">${mark}</text>`).join("");
+  const gap = base > 0 ? (track - base) / base * 100 : null;
+  const trend = gap === null ? "" : `<span class="delta ${gap < -.05 ? "lower" : gap > .05 ? "higher" : ""}">${gap > .05 ? "+" : ""}${fmt(Math.abs(gap) < .05 ? 0 : gap, 1)} % mot separat</span>`;
+  const digits = metric === "cost" ? 2 : 0;
+  $(`${metric}-numbers`).innerHTML = `<div><strong>${fmt(track / factor, digits)}</strong> <span class="unit">${unit}</span></div>${trend}<span class="baseline-value">${fmt(base / factor, digits)} ${unit} separat</span>`;
+  const svg = $(`${metric}-chart`);
+  svg.setAttribute("aria-label", `${label} till ${year}: ${fmt(track / factor, 2)} ${unit} med ${configuration.window} års fönster, ${fmt(base / factor, 2)} ${unit} vid separat planering.`);
+  svg.innerHTML = `<title>${label}, ${unit}. Klicka i diagrammet för att byta år.</title>
+    ${grid}${years}
+    <path d="${fullBase}" stroke="#87948b" stroke-width="1.6" stroke-dasharray="4 4" opacity=".43" fill="none"/>
+    <path d="${fullPlan}" stroke="#589c83" stroke-width="1.7" opacity=".4" fill="none"/>
+    <path d="${chartPath(reference, metric, y, idx)}" stroke="#75847b" stroke-width="1.8" stroke-dasharray="4 4" fill="none"/>
+    <path d="${chartPath(planned, metric, y, idx)}" stroke="#23785c" stroke-width="2.2" fill="none"/>
+    <path d="M${marker} ${chartTop}V${chartBottom}" stroke="#799787" stroke-width="1" stroke-dasharray="2 3"/>
+    <circle cx="${marker}" cy="${y(base)}" r="3.1" fill="#75847b" stroke="white" stroke-width="1"/>
+    <circle cx="${marker}" cy="${y(track)}" r="3.6" fill="#23785c" stroke="white" stroke-width="1.3"/>`;
+}
+function refreshResults() {
+  $("result-sub").textContent = `Summerat från ${START} till ${year}. Ljusa linjer visar fortsättningen.`;
+  $("result-label").textContent = `${configuration.window} års fönster`;
+  chartMarkup("cost", "Ackumulerad kostnad", 1e6, "mn kr");
+  chartMarkup("carbon", "Ackumulerade utsläpp", 1000, "ton CO₂e");
+  const a = model.plan.totals[year - START], b = model.baseline.totals[year - START];
+  $("counts").innerHTML = [
+    ["Projekt totalt", a.projects, b.projects], ["Samordnade projekt", a.joint, b.joint], ["Tidigarelagda åtgärder", a.early, b.early]
+  ].map(([label, plan, base]) => `<div><small>${label}</small><b>${fmt(plan)}</b> <span>· ${fmt(base)} separat</span></div>`).join("");
+}
+function updateRange(input) {
+  input.style.setProperty("--fill", `${(Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min)) * 100}%`);
+}
+function setYear(value) {
+  year = Math.max(START, Math.min(END, value));
+  $("time").value = year;
+  $("year").value = year;
+  updateRange($("time"));
+  refreshMap();
+  refreshStreet();
+  refreshResults();
+  $("step").disabled = year === END;
+  $("rewind").disabled = year === START;
+}
+function refreshMapControls() {
+  $("mode-events").setAttribute("aria-pressed", String(mapMode === "events"));
+  $("mode-cohorts").setAttribute("aria-pressed", String(mapMode === "cohorts"));
+}
+function rebuild({restart = false} = {}) {
+  model = simulate(configuration);
+  $("window").value = configuration.window;
+  $("window-out").value = configuration.window;
+  $("map-window").textContent = `${configuration.window} år`;
+  updateRange($("window"));
+  $("seed-display").textContent = configuration.seed;
+  const length = configuration.km.reduce((sum, v) => sum + v, 0);
+  $("map-meta").textContent = `Fiktivt miljonprogramsområde · ${model.network.length} sträckor · ${fmt(length, Number.isInteger(length) ? 0 : 2)} km`;
+  if (restart) {
+    mapFocusId = 0;
+    mapMode = "events";
+    refreshMapControls();
+  }
+  setYear(restart ? START : year);
+}
+function stop() {
+  if (timer !== null) clearInterval(timer);
+  timer = null;
+  $("play").innerHTML = `${icon("play")}<span>Spela</span>`;
+  $("play").setAttribute("aria-pressed", "false");
+}
+function start() {
+  if (year === END) setYear(START);
+  $("play").innerHTML = `${icon("pause")}<span>Pausa</span>`;
+  $("play").setAttribute("aria-pressed", "true");
+  timer = setInterval(() => {
+    setYear(year + 1);
+    if (year === END) stop();
+  }, 420 / Number($("speed").value));
+}
+
+const EDITORS = {
+  curves:["Herz-överlevnadskurvor", "Välj en profil för att se och justera livslängden."],
+  cohorts:["Anläggningsår vid start", "Ange kilometer per decennium. Vatten, avlopp och väg delar anläggningsår vid starten."],
+  units:["Pris och utsläpp per meter", "Standardpriser från Pericault et al. (2023), omräknade till hela kronor med 2023 års genomsnittskurs."],
+  seed:["Slumptal", "Använd samma startvärde för att återskapa samma försök."],
+  history:["Åtgärder på sträckan", ""]
+};
+function field(label, value, options, key) {
+  return `<label class="field">${label}<input type="number" value="${value}" ${options} data-field="${key}" required></label>`;
+}
+function updateCurvePlot(syncDomain = true) {
+  const svg = $("curve-plot");
+  if (!svg) return;
+  const p = Number($("profile").value);
+  const values = [...$("editor-body").querySelectorAll("[data-field]")].map(input => input.valueAsNumber);
+  const axis = syncDomain ? Math.max(200, Math.ceil((values[2] + 30 || 200) / 50) * 50) : Number(svg.dataset.domain);
+  svg.dataset.domain = axis;
+  let curve;
+  try {
+    curve = fitHerz(values);
+    $("editor-error").textContent = "";
+  } catch (error) {
+    $("editor-error").textContent = error.message;
+  }
+  const color = PROFILES[p][3];
+  const x = age => 43 + age / axis * 455;
+  const y = survival => 152 - survival * 125;
+  const tickYears = Array.from({length:5}, (_, i) => Math.round(i * axis / 4));
+  const yTicks = [1, .5, .1, 0].map(t => `<path d="M43 ${y(t)}H498" stroke="#d9e3d8"/><text x="36" y="${y(t) + 4}" text-anchor="end">${t * 100} %</text>`).join("");
+  const xTicks = tickYears.map(t => `<text x="${x(t)}" y="169" text-anchor="middle">${t}</text>`).join("");
+  const points = curve ? Array.from({length:201}, (_, i) => `${x(i * axis / 200).toFixed(1)},${y(curve.survival(i * axis / 200)).toFixed(1)}`).join(" ") : "";
+  const handles = values.map((value, i) => Number.isFinite(value) ?
+    `<circle class="curve-handle" data-handle="${i}" cx="${x(Math.min(axis, Math.max(0, value)))}" cy="${y([1, .5, .1][i])}" r="7" stroke="${color}" stroke-width="2" fill="#fff"><title>Dra T${[100, 50, 10][i]}</title></circle>` : "").join("");
+  svg.innerHTML = `${yTicks}${xTicks}<text x="43" y="15">Andel i drift</text><text x="497" y="185" text-anchor="end">Ålder (år)</text>
+    <polyline points="${points}" fill="none" stroke="${color}" stroke-width="2.6"/>${handles}`;
+}
+function previewCohorts() {
+  const values = [...$("editor-body").querySelectorAll("[data-field]")].map(input => Math.max(0, input.valueAsNumber || 0));
+  const total = values.reduce((sum, value) => sum + value, 0);
+  $("cohort-preview").innerHTML = values.map((value, i) => `<span style="background:${decadeColor(DECADES[i])};width:${total ? 100 * value / total : 0}%"></span>`).join("");
+  $("cohort-total").textContent = `Totalt ${fmt(total, 2)} km`;
+}
+function rememberCurves() {
+  const profile = Number($("profile").value);
+  draft.profiles[profile] = [...$("editor-body").querySelectorAll("[data-field]")].map(input => input.valueAsNumber);
+}
+function loadProfile(profile) {
+  const current = PROFILES[profile];
+  $("profile-note").textContent = `Källans referensprofil: ${current[4]}.`;
+  $("curve-fields").innerHTML = ["T₁₀₀ (år)", "T₅₀ (år)", "T₁₀ (år)"].map((label, i) =>
+    field(label, draft.profiles[profile][i], 'min="0" max="350" step="1"', i)).join("");
+  updateCurvePlot();
+}
+function parseMeterPrice(raw) {
+  const normalized = raw.replace(/\s/g, "").replace(",", ".");
+  if (!/^\d+(?:\.\d+)?$/.test(normalized)) return null;
+  const amount = Number(normalized);
+  return amount <= 10_000_000 ? Math.round(amount) : null;
+}
+
+function openEditor(kind) {
+  stop();
+  editorKind = kind;
+  draft = {
+    ...configuration,
+    km:[...configuration.km],
+    profiles:configuration.profiles.map(values => [...values]),
+    units:Object.fromEntries(ACTION_ORDER.map(mask => [mask, [...configuration.units[mask]]]))
+  };
+  const [title, sub] = EDITORS[kind];
+  $("editor-title").textContent = title;
+  $("editor-sub").textContent = sub;
+  $("editor-error").textContent = "";
+  $("editor-foot").hidden = kind === "history";
+  let html = "";
+  if (kind === "curves") {
+    html = `<label class="field">Profil<select id="profile">${PROFILES.map(([asset, type], i) => `<option value="${i}">${asset} · ${type}</option>`).join("")}</select></label>
+      <p class="profile-note" id="profile-note"></p><svg id="curve-plot" viewBox="0 0 530 188" class="curve-plot" aria-label="Graf över Herz-kurvans andel i drift per ålder"></svg>
+      <div class="editor-columns" id="curve-fields"></div><p class="dialog-help">Dra punkterna i sidled eller skriv in åldrarna. Värdena anger när 100, 50 och 10 procent av profilen fortfarande är i drift.</p>`;
+  }
+  if (kind === "cohorts") {
+    html = `<div class="editor-columns cohort-fields">${DECADES.map((decade, i) => field(decade === LAST_INSTALLATION_YEAR ? String(LAST_INSTALLATION_YEAR) : `${decade}-tal`, draft.km[i], 'min="0" max="1000" step="0.01"', i)).join("")}</div>
+      <div class="cohort-preview" id="cohort-preview" aria-hidden="true"></div><p class="dialog-help" id="cohort-total"></p><p class="dialog-help">Standardområdet omfattar 50 km. Huvuddelen anlades under miljonprogrammet och resten tillkom fram till 2020.</p>`;
+  }
+  if (kind === "units") {
+    html = `<table class="data-table"><thead><tr><th>Åtgärd</th><th class="numeric">kr/m</th><th class="numeric">kg CO₂e/m</th></tr></thead><tbody>
+      ${ACTION_ORDER.map(mask => {
+        const [name,,, method] = ACTIONS[mask];
+        const [price, carbon] = draft.units[mask];
+        return `<tr><th scope="row">${name}<small>${method}</small></th>
+          <td><input type="text" inputmode="numeric" data-field="${mask}-0" data-price="" aria-label="${name}, kronor per meter" value="${fmt(price)}" required></td>
+          <td><input type="number" data-field="${mask}-1" aria-label="${name}, kg koldioxidekvivalenter per meter" min="0" max="10000000" step="0.01" value="${carbon}" required></td>
+        </tr>`;
+      }).join("")}</tbody></table>`;
+  }
+  if (kind === "seed") {
+    html = `${field("Startvärde", draft.seed, 'min="0" max="4294967295" step="1"', 0)}
+      <p class="dialog-help"><button type="button" class="text-button" id="randomize">${icon("reset")} Slumpa ett nytt startvärde</button></p>`;
+  }
+  if (kind === "history") {
+    $("editor-sub").textContent = streetName(model.network[streetId]) + ` · ${START}–${END}`;
+    html = `<div class="history-columns">${SCENARIOS.map(([key, title]) => {
+      const heading = `${title} · ${key === "plan" ? configuration.window : 0} år`;
+      const events = model[key].byStreet[streetId];
+      const list = events.length ? `<ol>${events.map(event => {
+        const early = event.items.filter(item => item.early > 1e-8);
+        const date = event.year > START ?
+          `<button type="button" class="text-button jump" data-jump="${event.year - 1}" aria-label="Visa kartan före åtgärden ${event.year}" title="Visa åtgärden i femårsprognosen">${event.year}</button>` :
+          `<span class="jump">${event.year}</span>`;
+        return `<li>${date} <strong>${ACTIONS[event.mask][0]}</strong><br>
+          <span class="dialog-help">${ACTIONS[event.mask][3]} · ${fmt(event.cost)} kr · ${fmt(event.carbon / 1000, 1)} ton CO₂e</span>
+          ${early.length ? `<br><span class="dialog-help">${early.map(item => `${ASSETS[item.asset]} ${fmt(item.early, 1)} år tidigare`).join(" · ")}</span>` : ""}</li>`;
+      }).join("")}</ol>` : '<p class="dialog-help">Ingen åtgärd under perioden.</p>';
+      return `<div><h3>${heading}</h3>${list}</div>`;
+    }).join("")}</div>`;
+  }
+  $("editor-body").innerHTML = html;
+  if (kind === "curves") setupCurveEditor();
+  if (kind === "cohorts") {
+    [...$("editor-body").querySelectorAll("input")].forEach(input => input.addEventListener("input", previewCohorts));
+    previewCohorts();
+  }
+  if (kind === "seed") $("randomize").onclick = () => {
+    $("editor-body").querySelector("input").value = crypto.getRandomValues(new Uint32Array(1))[0];
+  };
+  editor.showModal();
+}
+function setupCurveEditor() {
+  const select = $("profile");
+  loadProfile(0);
+  select.addEventListener("change", () => loadProfile(Number(select.value)));
+  $("curve-fields").addEventListener("input", () => {
+    rememberCurves();
+    updateCurvePlot();
+  });
+  const graph = $("curve-plot");
+  graph.addEventListener("pointerdown", event => {
+    const handle = event.target.closest("[data-handle]");
+    if (!handle) return;
+    event.preventDefault();
+    drag = {index:Number(handle.dataset.handle), pointer:event.pointerId};
+    graph.setPointerCapture(event.pointerId);
+  });
+  graph.addEventListener("pointermove", event => {
+    if (!drag || drag.pointer !== event.pointerId) return;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(graph.getScreenCTM().inverse());
+    const value = Math.max(0, Math.min(350, Math.round((point.x - 43) / 455 * Number(graph.dataset.domain))));
+    $("curve-fields").querySelectorAll("input")[drag.index].value = value;
+    rememberCurves();
+    updateCurvePlot(false);
+  });
+  const finishDrag = () => {drag = null; updateCurvePlot();};
+  graph.addEventListener("pointerup", finishDrag);
+  graph.addEventListener("pointercancel", finishDrag);
+}
+function saveEditor(event) {
+  event.preventDefault();
+  try {
+    const fields = [...$("editor-body").querySelectorAll("[data-field]")];
+    if (editorKind === "curves") {
+      rememberCurves();
+      for (let i = 0; i < draft.profiles.length; i++) {
+        const profile = draft.profiles[i];
+        if (profile.some(value => !Number.isInteger(value) || value < 0 || value > 350)) {
+          throw new Error(`${PROFILES[i][0]} · ${PROFILES[i][1]} behöver åldrar i hela år mellan 0 och 350.`);
+        }
+        try {fitHerz(profile);}
+        catch (error) {throw new Error(`${PROFILES[i][0]} · ${PROFILES[i][1]}. ${error.message}`);}
+      }
+    }
+    if (editorKind === "cohorts") {
+      draft.km = fields.map(input => input.valueAsNumber);
+      if (!draft.km.some(value => value > 0)) throw new Error("Ange en positiv längd för minst ett decennium.");
+    }
+    if (editorKind === "units") {
+      for (const field of fields) {
+        const [mask, slot] = field.dataset.field.split("-");
+        const value = slot === "0" ? parseMeterPrice(field.value) : field.valueAsNumber;
+        if (value === null) throw new Error(`Ange ett meterpris mellan 0 och 10 000 000 kr/m för ${ACTIONS[mask][0].toLocaleLowerCase("sv-SE")}.`);
+        draft.units[mask][slot] = value;
+      }
+    }
+    if (editorKind === "seed") draft.seed = fields[0].valueAsNumber;
+    configuration = draft;
+    rebuild();
+    editor.close();
+  } catch (error) {
+    $("editor-error").textContent = error.message;
+  }
+}
+
+function initialize() {
+  drawBaseMap();
+  $("timeline-marks").innerHTML = TIMELINE_MARKS.map(mark => `<span>${mark}</span>`).join("");
+  $("time").min = START;
+  $("time").max = END;
+  $("window").addEventListener("input", event => {
+    stop();
+    configuration.window = Number(event.target.value);
+    rebuild();
+  });
+  $("time").addEventListener("input", event => {stop(); setYear(Number(event.target.value));});
+  $("play").onclick = () => timer === null ? start() : stop();
+  $("rewind").onclick = () => {stop(); setYear(START);};
+  $("step").onclick = () => {stop(); setYear(year + 1);};
+  $("speed").onchange = () => {if (timer !== null) {stop(); start();}};
+  for (const [id, mode] of [["mode-events", "events"], ["mode-cohorts", "cohorts"]]) {
+    $(id).onclick = () => {
+      mapMode = mode;
+      refreshMapControls();
+      refreshMap();
+      refreshStreet();
+    };
+  }
+  $("street-select").onchange = event => selectStreet(Number(event.target.value));
+  $("street-close").onclick = () => streetDialog.close();
+  streetDialog.addEventListener("close", () => {
+    if (streetDialog.open) return;
+    streetId = null;
+    refreshMap();
+  });
+  $("street-history").onclick = () => openEditor("history");
+  $("reset").onclick = () => {stop(); configuration = defaults(); $("speed").value = "1"; rebuild({restart:true});};
+  $("example").onclick = () => {
+    stop();
+    if (configuration.window === 0) {
+      configuration.window = 20;
+      rebuild();
+    }
+    chooseExample();
+  };
+  for (const button of document.querySelectorAll("[data-editor]")) button.onclick = () => openEditor(button.dataset.editor);
+  $("editor-close").onclick = $("editor-cancel").onclick = () => editor.close();
+  $("editor-form").onsubmit = saveEditor;
+  $("editor-body").addEventListener("focusout", event => {
+    const field = event.target;
+    if (field.dataset.price === undefined) return;
+    const value = parseMeterPrice(field.value);
+    if (value !== null) field.value = fmt(value);
+  });
+  $("editor-body").addEventListener("click", event => {
+    const jump = event.target.closest("[data-jump]");
+    if (!jump) return;
+    mapMode = "events";
+    editor.close();
+    streetDialog.close();
+    refreshMapControls();
+    setYear(Number(jump.dataset.jump));
+  });
+  for (const id of ["cost-chart", "carbon-chart"]) {
+    $(id).addEventListener("click", event => {
+      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform($(id).getScreenCTM().inverse());
+      if (point.x < chartLeft || point.x > chartRight) return;
+      stop();
+      setYear(START + Math.round((point.x - chartLeft) / (chartRight - chartLeft) * (YEARS - 1)));
+    });
+  }
+  document.querySelectorAll("nav a").forEach(link => link.addEventListener("click", () => {
+    document.querySelectorAll("nav a").forEach(item => item.classList.toggle("nav-on", item === link));
+  }));
+  stop();
+  rebuild({restart:true});
+  const startup = $("app-startup");
+  startup.dataset.state = "ready";
+  startup.hidden = true;
+}
+
+try {
+  initialize();
+} catch (error) {
+  const startup = $("app-startup");
+  startup.dataset.state = "failed";
+  startup.textContent = "MURMlabbet kunde inte starta. Öppna den nedladdade HTML-filen direkt i webbläsaren.";
+  console.error("MURMlabbet kunde inte starta", error);
+}
+
+})();
+</script>
+<script>
+window.addEventListener("load", () => {
+  const status = document.getElementById("app-startup");
+  if (status.dataset.state) return;
+  status.textContent = "MURMlabbet kunde inte starta. Prova att öppna den nedladdade HTML-filen direkt i webbläsaren.";
+}, {once:true});
+</script>
+</body>
+</html>
