@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>MURMlabbet · Samordna gatans förnyelse</title>
+<title>MURMlabbet · Alla ingrepp</title>
 <style>
 :root {
   --bg:#f4f6f2;
@@ -90,6 +90,10 @@ input[type=range]::-moz-range-thumb {width:12px;height:12px;background:#fff;bord
 .card-head p {font-size:11px;color:var(--muted);margin-top:5px}
 .map-card {display:flex;flex-direction:column;overflow:hidden}
 .map-head {justify-content:space-between;min-height:65px}
+.map-controls {display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.heat-toggle {display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:680;cursor:pointer}
+.heat-toggle input {margin:0;accent-color:var(--accent)}
+.heat-toggle[hidden],.excavation-legend[hidden] {display:none}
 .segmented {display:inline-flex;align-items:center;padding:3px;border-radius:8px;background:#f1f5f0;white-space:nowrap;gap:2px}
 .segmented button {border:1px solid transparent;padding:4px 8px;background:transparent;border-radius:6px;color:var(--muted);font-size:10px;font-weight:680}
 .segmented button[aria-pressed=true] {border-color:#dbe5dc;background:#fff;color:var(--accent);box-shadow:0 1px 3px #17352810}
@@ -103,6 +107,11 @@ input[type=range]::-moz-range-thumb {width:12px;height:12px;background:#fff;bord
 .map-area {position:relative;background:var(--map);aspect-ratio:780/520;overflow:hidden;border-top:1px solid #e0e8df}
 .map-svg {width:100%;height:100%;position:absolute;inset:0;display:block}
 .map-legend {display:flex;flex-wrap:wrap;gap:6px 12px;padding:10px 12px;min-height:40px;align-items:center;font-size:10px;color:var(--muted)}
+.excavation-legend {border-top:1px solid var(--line);padding:8px 12px;color:var(--muted);font-size:10px}
+.excavation-scale {display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px}
+.excavation-legend b {color:var(--ink)}
+.excavation-summary {margin-top:4px}
+.map-heat {fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .map-key {display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
 .map-key i {display:block;width:13px;height:4px;border-radius:3px;background:var(--key)}
 .map-note {flex-basis:100%}
@@ -218,7 +227,7 @@ dialog::backdrop {background:#17393270}
   .card-head {padding-inline:16px}
   .street-select {margin-inline:15px;width:calc(100% - 30px)}
   #street-story,#street-compare,.next-street {margin-inline:15px}
-  .map-legend {padding-inline:15px}
+  .map-legend,.excavation-legend {padding-inline:15px}
 }
 @media(max-width:1110px) {.dashboard {grid-template-columns:219px minmax(0,1fr)}.settings {padding-inline:11px}main,.top-inner {padding-inline:22px}.street-select,#street-story,#street-compare,.next-street {margin-inline:9px}.street-select {width:calc(100% - 18px)}.card-head {padding-inline:10px}.map-legend {gap:4px 8px}}
 @media(max-width:650px) {
@@ -239,6 +248,7 @@ dialog::backdrop {background:#17393270}
   .settings-footer {margin:0}
   .work {gap:9px}.map-head {min-height:52px;padding-block:8px}
   .card-head p {font-size:10px}.map-legend {padding:6px 7px;min-height:29px}
+  .excavation-legend {padding-inline:7px}
   .playback {gap:5px;padding:7px;min-height:50px}
   .playback .icon-button {min-width:25px;min-height:29px}.transport {gap:2px}.play {min-width:48px;min-height:31px;font-size:10px;padding:4px}.play .icon {width:13px;height:13px}
   .clock {gap:3px}.clock output {font-size:16px}.clock select {font-size:9px;padding:2px}
@@ -315,9 +325,12 @@ dialog::backdrop {background:#17393270}
       <section class="card map-card" aria-labelledby="map-title">
         <div class="card-head map-head">
           <div><h2 id="map-title">Lindängen</h2><p id="map-meta">Fiktivt miljonprogramsområde · 162 sträckor · 50 km</p></div>
-          <div class="segmented" role="group" aria-label="Kartlager">
-            <button id="mode-events" aria-pressed="true">Åtgärder</button>
-            <button id="mode-cohorts" aria-pressed="false">Anläggningsår</button>
+          <div class="map-controls">
+            <div class="segmented" role="group" aria-label="Kartlager">
+              <button id="mode-events" aria-pressed="true">Åtgärder</button>
+              <button id="mode-cohorts" aria-pressed="false">Anläggningsår</button>
+            </div>
+            <label id="excavation-control" class="heat-toggle"><input type="checkbox" id="show-excavations" checked=""> Alla ingrepp</label>
           </div>
         </div>
         <div class="map-pair">
@@ -331,6 +344,7 @@ dialog::backdrop {background:#17393270}
           </section>
         </div>
         <div id="map-legend" class="map-legend" aria-label="Kartförklaring"></div>
+        <div id="excavation-legend" class="excavation-legend" aria-label="Alla ingrepp på kartorna" hidden></div>
       </section>
       <section class="card playback" aria-label="Simuleringens tidslinje">
         <div class="transport">
@@ -355,7 +369,7 @@ dialog::backdrop {background:#17393270}
       </section>
       <section class="card method" id="modell" aria-labelledby="method-title">
         <h2 id="method-title">Modell och källor</h2>
-        <details open><summary>Så fungerar samordningsfönstret</summary><p>När vatten, avlopp eller väg på en gata når slutet av sin simulerade livslängd startar ett projekt. Med ett fönster på 20 år får de andra delarna följa med om deras beräknade behov ligger högst 20 år framåt. När en del förnyas börjar den om med en livslängd från kurvan för den valda metoden. Separat planering motsvarar ett fönster på 0 år och samlar bara behov som inträffar samtidigt.</p><p>Båda scenarierna börjar med samma nät, samma första förnyelsebehov och återanvänder samma slumptal per sträcka, del och förnyelseomgång. Resultaten visar en möjlig utveckling för det fiktiva området och kostnaderna summeras utan diskontering. Kartlagret Åtgärder visar de fem kalenderåren efter det valda året, inom simuleringens slutår. Om flera projekt planeras på samma sträcka visar kartans färg det första. Projekten beräknas med förnyelsetider som kan ligga inom ett kalenderår.</p><p>Kartlagret Anläggningsår visar per sträcka det senaste anläggningsåret bland vatten, avlopp och väg vid valt år. Varje anläggningsdecennium har en egen färg.</p></details>
+        <details open><summary>Så fungerar samordningsfönstret</summary><p>När vatten, avlopp eller väg på en gata når slutet av sin simulerade livslängd startar ett projekt. Med ett fönster på 20 år får de andra delarna följa med om deras beräknade behov ligger högst 20 år framåt. När en del förnyas börjar den om med en livslängd från kurvan för den valda metoden. Separat planering motsvarar ett fönster på 0 år och samlar bara behov som inträffar samtidigt.</p><p>Båda scenarierna börjar med samma nät, samma första förnyelsebehov och återanvänder samma slumptal per sträcka, del och förnyelseomgång. Resultaten visar en möjlig utveckling för det fiktiva området och kostnaderna summeras utan diskontering. Kartlagret Åtgärder visar de fem kalenderåren efter det valda året, inom simuleringens slutår. Om flera projekt planeras på samma sträcka visar kartans färg det första. Projekten beräknas med förnyelsetider som kan ligga inom ett kalenderår.</p><p>Lagret Alla ingrepp räknar genomförda förnyelseprojekt från starten till och med valt år. Varje projekt räknas en gång, inklusive schaktfria projekt med enbart vatten, enbart avlopp eller båda. Ett samordnat projekt räknas som ett ingrepp. Färgskalan är gemensam för kartorna och hålls fast när du flyttar tiden.</p><p>Kartlagret Anläggningsår visar per sträcka det senaste anläggningsåret bland vatten, avlopp och väg vid valt år. Varje anläggningsdecennium har en egen färg.</p></details>
         <details><summary>Herz-kurvor, ålder och korrelation</summary><p>T₁₀₀ anger åldern då andelen i drift börjar sjunka. Vid T₅₀ och T₁₀ är 50 respektive 10 procent i drift. Befintligt vatten och avlopp använder en vald kurva vardera för alla decennier. De objekt som finns med år 2030 antas fortfarande vara i drift, vilket innebär att vi drar deras första förnyelseår ur den del av livslängdsfördelningen som återstår vid starten.</p><p>Livslängderna för vatten, avlopp och väg dras oberoende av varandra (ρ = 0).</p></details>
         <details><summary>Koppling till MURM</summary><p>Det bifogade MURM-underlaget använder Herz-koefficienterna a, b och c och villkorar första livslängden på att tillgången är i drift vid startåret. Det gör MURMlabbet också. Här anges samma kurvform med åldrarna T₁₀₀, T₅₀ och T₁₀. MURMlabbet simulerar den proaktiva regeln med ett fast fönster i år och räknar förnyelsetider inom kalenderåret.</p><p>Kostnads- och utsläppstabellerna i det bifogade exemplet innehåller fyra kombinationer med vägåtgärd. MURMlabbet använder de sju kombinationerna från den publicerade tabellen och livslängder för både öppet schakt och schaktfria metoder.</p></details>
         <details><summary>Varifrån kommer standardvärdena?</summary>
@@ -697,6 +711,10 @@ function runScenario(network, openings, renewalDraws, curves, units, window) {
   return {byYear, byStreet, totals};
 }
 
+function countInterventions(events, throughYear) {
+  return events.filter(event => event.year <= throughYear).length;
+}
+
 function simulate(configuration) {
   const curves = configuration.profiles.map(fitHerz);
   const network = createNetwork(configuration.km, configuration.seed);
@@ -731,6 +749,7 @@ const streetName = street => `${street.name}, sträcka ${street.block}`;
 const TIMELINE_MARKS = Array.from({length:5}, (_, i) => START + i * (END - START) / 4);
 const editor = $("editor");
 const streetDialog = $("street-dialog");
+const excavationToggle = $("show-excavations");
 const FORECAST_YEARS = 5;
 let configuration = defaults();
 let model;
@@ -739,6 +758,7 @@ let streetId = null;
 let mapFocusId = 0;
 const SCENARIOS = [["plan", "Samordning"], ["baseline", "Separat planering"]];
 let mapMode = "events";
+let excavationScaleMax = 0;
 let timer = null;
 let draft;
 let editorKind;
@@ -820,6 +840,7 @@ function drawBaseMap() {
       <g aria-hidden="true" class="map-label">${labels}</g>
       <text x="398" y="309" aria-hidden="true" class="map-lake-label" text-anchor="middle">Lindtjärnen</text>
       <g aria-hidden="true" transform="translate(24 26)"><path d="m0 14 5-12 5 12-5-3z" fill="#436557"/><text x="5" y="-2" text-anchor="middle" font-size="9" fill="#436557">N</text></g>
+      <g id="map-excavations-${scenario}" aria-hidden="true"></g>
       <g id="map-overlays-${scenario}" aria-hidden="true"></g>
       <g id="map-streets-${scenario}">${STREETS.map(street => `<path data-street="${street.id}" class="map-hit" d="${street.d}" tabindex="-1" role="button" aria-haspopup="dialog" aria-controls="street-dialog" aria-label="${streetName(street)}"><title>${streetName(street)}</title></path>`).join("")}</g>`;
     const streetPaths = $(`map-streets-${scenario}`);
@@ -871,14 +892,52 @@ function forecastLabel() {
   return end === year + 1 ? String(end) : `${year + 1}–${end}`;
 }
 
+function excavationColor(count) {
+  const relative = (count - 1) / Math.max(1, excavationScaleMax - 1);
+  return `hsl(344 62% ${(79 - 45 * relative).toFixed(1)}%)`;
+}
+
+function renderExcavations(scenario, counts) {
+  let edges = "";
+  let centers = "";
+  for (const [id, count] of counts.entries()) {
+    if (!count) continue;
+    const {d} = model.network[id];
+    edges += `<path d="${d}" data-excavation-count="${count}" stroke="${excavationColor(count)}"/>`;
+    centers += `<path d="${d}"/>`;
+  }
+  $(`map-excavations-${scenario}`).innerHTML = edges ?
+    `<g class="map-heat" stroke-width="13">${edges}</g><g class="map-heat" stroke="#fafbf5" stroke-width="5">${centers}</g>` : "";
+}
+
+const interventionLabel = count => `${count} ingrepp`;
+
+function renderExcavationLegend(repeated) {
+  const legend = $("excavation-legend");
+  legend.hidden = repeated.length === 0;
+  if (legend.hidden) return;
+  const max = excavationScaleMax;
+  const ticks = max <= 5 ? Array.from({length:max}, (_, i) => i + 1) :
+    [1, Math.round(max * .25), Math.round(max * .5), Math.round(max * .75), max];
+  const swatches = [...new Set(ticks)].map(count => mapKey(excavationColor(count), count));
+  legend.innerHTML = `<div class="excavation-scale"><b>Ingrepp t.o.m. ${year}</b>${mapKey("#fafbf5", 0)}${swatches.join("")}</div>
+    <p class="excavation-summary">Sträckor med minst två ingrepp · <b>Samordning ${fmt(repeated[0])}</b> · <b>Separat ${fmt(repeated[1])}</b></p>
+    <p class="excavation-summary">Den rosa kanten visar antal genomförda ingrepp. Varje projekt räknas en gång, även schaktfria VA-åtgärder.</p>`;
+}
+
 function refreshMap() {
   const ageLayer = mapMode === "cohorts";
+  const heatLayer = !ageLayer && excavationToggle.checked;
+  const repeated = [];
   const displayedDecades = new Set();
   const selectedId = streetDialog.open ? streetId : null;
   const route = selectedId === null ? null : model.network[selectedId];
   const chosen = route ? `<path d="${route.d}" class="map-event" stroke="#fbfcf1" stroke-width="14"/><path d="${route.d}" class="map-event" stroke="#154d3b" stroke-width="11"/>` : "";
   for (const [scenario] of SCENARIOS) {
     const track = model[scenario];
+    const counts = heatLayer ? track.byStreet.map(events => countInterventions(events, year)) : [];
+    if (heatLayer) repeated.push(counts.filter(count => count >= 2).length);
+    renderExcavations(scenario, counts);
     const hitPaths = $(`map-streets-${scenario}`).children;
     const paths = model.network.map(street => {
       const isSelected = selectedId === street.id;
@@ -892,12 +951,13 @@ function refreshMap() {
         describeMapStreet(hit, `${streetName(street)}, senaste anläggningsår ${installed}`);
         return `<path d="${street.d}" class="map-event" data-installation-year="${installed}" data-age-street="${street.id}" stroke="${decadeColor(decade)}" stroke-width="${isSelected ? 6.4 : 5.2}"/>`;
       }
+      const excavation = heatLayer ? `, ${interventionLabel(counts[street.id])} till och med ${year}` : "";
       const [event] = upcomingActions(track, street.id);
       if (event) {
-        describeMapStreet(hit, `${streetName(street)}, ${ACTIONS[event.mask][0]} ${event.year}`);
+        describeMapStreet(hit, `${streetName(street)}, ${ACTIONS[event.mask][0]} ${event.year}${excavation}`);
         return `<path d="${street.d}" class="map-event" stroke="${ACTION_COLORS[event.mask]}" stroke-width="7"/>`;
       }
-      describeMapStreet(hit, streetName(street));
+      describeMapStreet(hit, streetName(street) + excavation);
       return isSelected ? `<path d="${street.d}" class="map-event" stroke="#e0eede" stroke-width="4"/>` : "";
     });
     $(`map-overlays-${scenario}`).innerHTML = chosen + paths.join("");
@@ -909,6 +969,7 @@ function refreshMap() {
   const note = ageLayer ? "Senaste anläggningsår för vatten, avlopp eller väg." :
     year === END ? "Simuleringen slutar här." : `Första planerade åtgärd per sträcka under ${forecastLabel()}.`;
   $("map-legend").innerHTML = keys.join("") + `<span class="map-note" id="map-note">${note} Klicka på en sträcka för detaljer.</span>`;
+  renderExcavationLegend(repeated);
 }
 
 function describeMapStreet(hit, label) {
@@ -977,8 +1038,14 @@ function refreshStreet() {
   }).join("");
   const heading = mapMode === "cohorts" ? `Senaste anläggningsår vid ${year}` :
     year === END ? "Senare åtgärder" : `Planerade åtgärder ${forecastLabel()}`;
+  const excavation = mapMode === "events" && excavationToggle.checked ? `<div class="street-now">
+    <b>Ingrepp t.o.m. ${year}</b>
+    ${SCENARIOS.map(([scenario, label]) => {
+      const count = countInterventions(model[scenario].byStreet[streetId], year);
+      return `<div><span class="scenario-name">${label}</span><span class="event-pill">${interventionLabel(count)}</span></div>`;
+    }).join("")}</div>` : "";
   $("street-compare").innerHTML = `<table class="street-table"><thead><tr><th scope="col">Första förnyelse</th><th scope="col">Samordning</th><th scope="col">Separat</th></tr></thead><tbody>${rows.join("")}</tbody></table>
-  <div class="street-now"><b>${heading}</b>${now}</div>`;
+  <div class="street-now"><b>${heading}</b>${now}</div>${excavation}`;
 }
 function selectStreet(id) {
   streetId = id;
@@ -1098,9 +1165,12 @@ function setYear(value) {
 function refreshMapControls() {
   $("mode-events").setAttribute("aria-pressed", String(mapMode === "events"));
   $("mode-cohorts").setAttribute("aria-pressed", String(mapMode === "cohorts"));
+  $("excavation-control").hidden = mapMode !== "events";
 }
 function rebuild({restart = false} = {}) {
   model = simulate(configuration);
+  excavationScaleMax = Math.max(0, ...SCENARIOS.flatMap(([scenario]) =>
+    model[scenario].byStreet.map(events => countInterventions(events, END))));
   $("window").value = configuration.window;
   $("window-out").value = configuration.window;
   $("map-window").textContent = `${configuration.window} år`;
@@ -1111,6 +1181,7 @@ function rebuild({restart = false} = {}) {
   if (restart) {
     mapFocusId = 0;
     mapMode = "events";
+    excavationToggle.checked = true;
     refreshMapControls();
   }
   setYear(restart ? START : year);
@@ -1345,6 +1416,10 @@ function initialize() {
       refreshStreet();
     };
   }
+  excavationToggle.addEventListener("change", () => {
+    refreshMap();
+    refreshStreet();
+  });
   $("street-select").onchange = event => selectStreet(Number(event.target.value));
   $("street-close").onclick = () => streetDialog.close();
   streetDialog.addEventListener("close", () => {
